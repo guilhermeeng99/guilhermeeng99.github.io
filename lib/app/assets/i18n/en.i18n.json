@@ -162,7 +162,10 @@
         "period": "Aug 2026 – Present",
         "location": "Remote",
         "points": [
-          "Work across full-stack engineering with a focus on Flutter and mobile product development."
+          "Shipped features end to end across a US entertainment company's Flutter app (BLoC, Freezed, GraphQL, REST), including much of the questing experience released for a new venue launch.",
+          "Cut map image downloads by 62% and on-device map storage by 65%, and lowered peak memory by 23%, by serving CMS-resized images with a persistent cache.",
+          "Fixed a map memory leak (memory now flat instead of growing about 290 MB per floor switch), made the Quests tab load twice as fast (7.6 s to 3.4 s), and cut app image downloads by about 89%.",
+          "Reviewed teammates' pull requests on real iOS and Android devices and was trusted to run production store releases."
         ]
       },
       "arc_dev": {

@@ -742,7 +742,10 @@ class TranslationsResumeExperienceSixtySixDegreesEn {
 	String get location => 'Remote';
 
 	List<String> get points => [
-		'Work across full-stack engineering with a focus on Flutter and mobile product development.',
+		'Shipped features end to end across a US entertainment company\'s Flutter app (BLoC, Freezed, GraphQL, REST), including much of the questing experience released for a new venue launch.',
+		'Cut map image downloads by 62% and on-device map storage by 65%, and lowered peak memory by 23%, by serving CMS-resized images with a persistent cache.',
+		'Fixed a map memory leak (memory now flat instead of growing about 290 MB per floor switch), made the Quests tab load twice as fast (7.6 s to 3.4 s), and cut app image downloads by about 89%.',
+		'Reviewed teammates\' pull requests on real iOS and Android devices and was trusted to run production store releases.',
 	];
 }
 
@@ -1081,7 +1084,10 @@ extension on Translations {
 			'resume.experience.sixty_six_degrees.employment_type' => 'Contract',
 			'resume.experience.sixty_six_degrees.period' => 'Aug 2026 – Present',
 			'resume.experience.sixty_six_degrees.location' => 'Remote',
-			'resume.experience.sixty_six_degrees.points.0' => 'Work across full-stack engineering with a focus on Flutter and mobile product development.',
+			'resume.experience.sixty_six_degrees.points.0' => 'Shipped features end to end across a US entertainment company\'s Flutter app (BLoC, Freezed, GraphQL, REST), including much of the questing experience released for a new venue launch.',
+			'resume.experience.sixty_six_degrees.points.1' => 'Cut map image downloads by 62% and on-device map storage by 65%, and lowered peak memory by 23%, by serving CMS-resized images with a persistent cache.',
+			'resume.experience.sixty_six_degrees.points.2' => 'Fixed a map memory leak (memory now flat instead of growing about 290 MB per floor switch), made the Quests tab load twice as fast (7.6 s to 3.4 s), and cut app image downloads by about 89%.',
+			'resume.experience.sixty_six_degrees.points.3' => 'Reviewed teammates\' pull requests on real iOS and Android devices and was trusted to run production store releases.',
 			'resume.experience.arc_dev.title' => 'Senior Flutter Engineer',
 			'resume.experience.arc_dev.employment_type' => 'Freelance',
 			'resume.experience.arc_dev.period' => 'Mar 2026 – Aug 2026',
