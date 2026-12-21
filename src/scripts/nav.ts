@@ -8,7 +8,7 @@ const SCROLLED_AT = 16;
 const HIDE_AFTER = 240;
 /** Ignore sub-pixel jitter (trackpads, Lenis easing tails) when reading scroll direction. */
 const DIRECTION_SLACK = 2;
-/** Small breathing room above a section's eyebrow when jumping to it. */
+/** Small breathing room above a section's title when jumping to it. */
 const SECTION_GAP = 8;
 const SECTION_IDS = ['top', 'about', 'projects', 'experience', 'skills', 'contact'] as const;
 

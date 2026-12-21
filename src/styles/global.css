@@ -231,13 +231,3 @@ html.lenis body {
     scroll-behavior: auto !important;
   }
 }
-
-/* section eyebrow ("01 / About"), shared by SectionTitle and the contact band */
-.eyebrow {
-  display: inline-block;
-  color: var(--muted);
-  margin-bottom: 18px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 12px;
-}

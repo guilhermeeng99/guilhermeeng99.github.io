@@ -200,7 +200,7 @@ See [`docs/specs/README.md`](docs/specs/README.md) for the canonical template an
 
 ## Conventions
 
-* **Copy only in [`src/content/`](src/content/).** Components never contain literal user-facing text (labels, aria-labels and eyebrows included); add a field to `site.ts` or the relevant module and type it in `types.ts`.
+* **Copy only in [`src/content/`](src/content/).** Components never contain literal user-facing text (labels and aria-labels included); add a field to `site.ts` or the relevant module and type it in `types.ts`.
 * **Raw colors only in [`src/styles/tokens.css`](src/styles/tokens.css).** Components use `var(--…)` tokens. Static files in `public/` (favicon, manifest) are the only accepted exception.
 * **Scoped styles.** Each component owns a scoped `<style>`; `global.css` holds base rules, shared utilities and motion pre-states.
 * **Images via `astro:assets`.** Import images in content modules (type-checked at build) and render with `<Picture>`/`<Image>`; never reference `src/assets` by string path.
@@ -242,11 +242,13 @@ Two inputs drive every color: **Gelo** `#EFF1EE` (`--paper`) and **Preto quente*
 | ------------------ | --------------- | ---------------- | ---------------------------------------- |
 | Display / headings | Space Grotesk   | `--font-display` | Variable 300–700, tight letter-spacing   |
 | Body / UI          | Inter           | `--font-body`    | Variable 100–900                         |
-| Labels / eyebrows  | JetBrains Mono  | `--font-mono`    | 400; tags, badges, "NN / Label" eyebrows |
+| Labels             | JetBrains Mono  | `--font-mono`    | 400; tags, badges, dates, the hero role  |
 
 Space Grotesk and Inter are preloaded; JetBrains Mono is not.
 
 ---
+
+**No decorative "AI-look" ornaments.** The owner removed numbered section eyebrows ("01 / About") and decorative hairline dashes before labels because they read as AI-generated, along with the old gradients, glows and glass. Hierarchy comes from type, spacing and real content; don't reintroduce ornamental labels or rules.
 
 ## Page structure
 
@@ -261,7 +263,7 @@ Space Grotesk and Inter are preloaded; JetBrains Mono is not.
 | Skills    | `Skills`, `SkillCard`             | 3 cards of `Chip`s                                          |
 | Contact   | `Contact`, `ContactCard`, `Footer`| Email, GitHub, LinkedIn                                     |
 
-Shared UI: `SectionTitle` (eyebrow + title), `Button`/`RollText` (letter-roll markup built at build time), `Chip`, `Expander` (aria-expanded + inert), `Icon`/`BrandIcon`, `Logo`.
+Shared UI: `SectionTitle` (title + subtitle), `Button`/`RollText` (letter-roll markup built at build time), `Chip`, `Expander` (aria-expanded + inert), `Icon`/`BrandIcon`, `Logo`.
 
 ---
 
