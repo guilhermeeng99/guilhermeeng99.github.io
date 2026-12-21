@@ -1,0 +1,80 @@
+---
+import Icon from '~/components/ui/Icon.astro';
+import SectionTitle from '~/components/ui/SectionTitle.astro';
+import { featuredProjects, otherProjects } from '~/content/projects';
+import { site } from '~/content/site';
+import ProjectGrid from './ProjectGrid.astro';
+
+const labels = site.projects;
+---
+
+<section class="section" id="projects" aria-labelledby="projects-title">
+  <div class="wrap">
+    <SectionTitle id="projects" title={labels.title} subtitle={labels.subtitle} />
+    <ProjectGrid projects={featuredProjects} eagerCount={2} />
+    <div class="others-cta">
+      <button
+        class="others-toggle"
+        id="othersToggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="others"
+      >
+        <span>{labels.otherToggle}</span>
+        <span class="count">{otherProjects.length}</span>
+        <Icon name="chevronDown" class="chev" />
+      </button>
+    </div>
+    {/* Expanded in the HTML (no-JS, crawlers); collapsed by CSS only under html.js. */}
+    <div class="others" id="others">
+      <ProjectGrid projects={otherProjects} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .others-cta {
+    display: flex;
+    justify-content: center;
+    margin-top: 48px;
+  }
+  /* Same shape as the ghost Button; a raw <button> because its content is not a single label. */
+  .others-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    border: 1px solid var(--line-strong);
+    color: var(--fg);
+    transition: border-color 0.3s;
+  }
+  .others-toggle:hover {
+    border-color: var(--fg);
+  }
+  .count {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .others-toggle :global(.chev) {
+    width: 17px;
+    height: 17px;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .others-toggle[aria-expanded='true'] :global(.chev) {
+    transform: rotate(180deg);
+  }
+  .others :global(.pgrid) {
+    padding-top: 40px;
+  }
+  .others:global(.is-open) {
+    overflow: visible;
+  }
+</style>

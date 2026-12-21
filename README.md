@@ -1,121 +1,107 @@
 # Guilherme Passos - Portfolio
 
-Personal portfolio built with Flutter Web. Deployed to GitHub Pages at [guilhermeeng99.github.io](https://guilhermeeng99.github.io).
+Personal portfolio built with [Astro](https://astro.build). Live at [guilhermeeng99.github.io](https://guilhermeeng99.github.io).
 
 Showcases my work as a Senior Software Engineer building Flutter, mobile, and full-stack products. I have 8+ years of software engineering experience, and products I've built and maintained have reached **12M+ downloads worldwide**.
 
-## What it does
+## What it is
 
-* **Hero**: name, role, description, CTAs that scroll to Projects or Contact.
-* **About**: bio + stat cards (downloads, years experience, products shipped, max team size).
-* **Projects**: featured + secondary projects with store / article links.
-* **Resume**: professional experience, education, and résumé download.
-* **Skills**: skill categories rendered as tech-chip badges.
-* **Contact**: email, GitHub, LinkedIn, footer.
-* **Theming**: Material 3 light and dark presets (`midnightOcean` / `arcticLight`), toggled at runtime.
-* **Responsive**: mobile (<600px), tablet (600 to 1024px), and desktop (>=1024px) breakpoints via `ResponsiveLayout`.
-* **i18n**: every user-facing string sourced from `slang`-generated translations (English).
+A single static page, fully rendered at build time, so every word is in the HTML (readable by search engines, link previews, and visitors with JavaScript off).
 
-## Architecture
-
-[Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) with feature-first organization. Flutter Web only.
-
-```
-lib/
-├── app/          # App shell: routing, theme, shared widgets, assets
-├── core/         # Shared cross-feature: constants, utils
-├── features/     # Feature modules (loading, portfolio)
-└── gen/          # Generated code (slang i18n, asset references)
-
-docs/
-└── specs/        # ADR-style design specs (NNNN-slug.md)
-
-test/
-└── harness/      # Centralized mocks, factories, helpers
-```
-
-Each feature follows:
-
-* `domain/`: entities and (where needed) repository interfaces + use cases
-* `presentation/`: pages, widgets, cubits
-
-The app has no backend. Project data and outbound links are compile-time constants (`AppConstants`); copy comes from `slang`. Data flow: UI (Page → Section → Widget) reads entities and constants directly.
+* **Hero**: name, role, description, and CTAs that scroll to Projects or Contact.
+* **About**: bio, animated stat cards, and Toptal / Arc credentials.
+* **Projects**: 6 featured projects plus 11 more behind "Other Projects", each with metrics, awards, store links, and an expandable "What I did in this project".
+* **Resume**: experience and education timelines, plus a résumé download at [`/resume.pdf`](public/resume.pdf).
+* **Skills**: three skill categories as chips.
+* **Contact**: email, GitHub, LinkedIn.
 
 ## Tech stack
 
-| Concern             | Tool                                                                |
-|---------------------|---------------------------------------------------------------------|
-| State management    | `flutter_bloc` (`ThemeCubit` toggles light/dark; repository providers for read-only deps) |
-| Routing             | `go_router` (2 routes: `/` loading, `/home` portfolio)              |
-| i18n                | `slang` / `slang_flutter` (JSON-based, type-safe, English only)     |
-| Theme               | Material 3 with `AppColorsExtension` (`ThemeExtension`)             |
-| Fonts               | Self-hosted, Latin-subset TTFs (SpaceGrotesk, Inter, JetBrainsMono) bundled via `pubspec` `fonts:` (no runtime fetch) |
-| Icons               | Material Icons + `flutter_svg` for the GitHub/LinkedIn brand marks      |
-| Linting             | `very_good_analysis` ^10.2.0 (strict)                               |
-| Monorepo runner     | `melos` (`slang`, `build:web` scripts)                              |
-| Testing             | `flutter_test`, `bloc_test`, `mocktail`                             |
+| Concern         | Tool                                                                 |
+|-----------------|----------------------------------------------------------------------|
+| Framework       | Astro 7, static output                                               |
+| Language        | TypeScript (strictest)                                               |
+| Styling         | Plain CSS custom properties, scoped component styles                 |
+| Motion          | GSAP (ScrollTrigger, SplitText) and Lenis, loaded on demand          |
+| Content         | Typed TypeScript modules in [`src/content/`](src/content/)           |
+| Images & fonts  | `astro:assets` (AVIF + WebP), self-hosted woff2 via the Astro Fonts API |
+| SEO             | Open Graph, Twitter card, JSON-LD `Person`, sitemap, `robots.txt`    |
+| Quality         | Biome, `astro check`, Vitest, Playwright, Lighthouse CI              |
+| Hosting         | GitHub Pages via GitHub Actions                                      |
 
 ## Running locally
 
-Prerequisites: Flutter SDK >=3.10.8, Dart >=3.10.8.
+Prerequisites: Node 24 (see [`.nvmrc`](.nvmrc); Node 22.23+ works) and npm.
 
 ```bash
-# 1. Install deps
-flutter pub get
-
-# 2. Generate i18n (after editing en.i18n.json)
-dart run slang
-
-# 3. Run the web app
-flutter run -d chrome
+npm ci          # install exact dependencies
+npm run dev     # http://localhost:4321
 ```
 
-## Testing
+## Scripts
 
-```bash
-flutter analyze                    # Must be zero issues
-flutter test                       # All tests must pass
+| Script                       | What it does                                                    |
+|------------------------------|-----------------------------------------------------------------|
+| `npm run dev`                | Dev server with hot reload                                      |
+| `npm run build`              | Static build into `dist/`                                       |
+| `npm run preview`            | Serve the built `dist/`                                         |
+| `npm run lint`               | Biome lint and format check                                     |
+| `npm run format`             | Apply Biome fixes                                               |
+| `npm run check`              | Astro and TypeScript diagnostics                                |
+| `npm run test`               | Vitest unit tests                                               |
+| `npm run e2e`                | Playwright smoke and visual tests                               |
+| `npm run test:visual:update` | Regenerate visual baselines inside the Playwright Linux image (Docker) |
+| `npm run lhci`               | Lighthouse CI against `dist/`                                   |
+| `npm run verify`             | Every gate above, in order                                      |
+
+## Project structure
+
+```
+src/
+├── pages/        # index.astro, 404.astro
+├── layouts/      # BaseLayout.astro (head, SEO, pre-paint scripts)
+├── content/      # all copy and data, typed
+├── components/   # ui/ building blocks and sections/
+├── styles/       # tokens.css (colors, type, spacing) and global.css
+├── scripts/      # theme, nav, expanders; motion/ is a lazy chunk
+├── lib/          # pure helpers covered by unit tests
+└── assets/       # images and fonts
+public/           # résumé, icons, manifest, robots.txt, OG image
+tests/            # unit/ (Vitest) and e2e/ (Playwright)
+docs/             # roadmap and design specs
 ```
 
-Tests follow F.I.R.S.T principles. All shared test infrastructure lives in `test/harness/` (mocks, helpers, factories). Mock at boundaries: repositories for use cases, services for repositories, use cases for cubits, repositories or use cases for widgets. See [test/harness/README.md](test/harness/README.md) and [docs/specs/0005-test-harness.md](docs/specs/0005-test-harness.md).
+## Quality gates
 
-## Post-change checklist
+`npm run verify` runs, in order: Biome, `astro check` (zero errors, warnings and hints), Vitest, the build, Playwright, and Lighthouse CI. The same checks run in CI on every pull request and block on failure.
 
-After every code change:
+* **Unit tests** cover the pure helpers and content rules: no em-dashes in copy, only `https:`, `mailto:` or same-site links, and the exact project order.
+* **Smoke tests** run at desktop and mobile widths: sections and nav, résumé download, expanders, theme persistence, reduced motion, JavaScript disabled, legacy `/#/home` links, the `/home` redirect, and the 404 page.
+* **Visual tests** compare full-page screenshots at 390, 768 and 1440 px. Baselines are rendered on Linux so they match CI.
+* **Lighthouse** (mobile) must score Performance ≥ 95, Accessibility 100, Best Practices ≥ 95 and SEO 100, with LCP ≤ 2.0 s, CLS ≤ 0.05 and TBT ≤ 150 ms.
 
-1. `dart run slang` if any i18n JSON changed
-2. `flutter analyze` (zero errors, warnings, info-level issues)
-3. `flutter test` (all tests pass)
-4. For UI changes: render in Chrome at mobile / tablet / desktop breakpoints
-5. Never add `// ignore` without a justification comment naming the lint and the reason
+## Deploy and release
 
-## Deploy
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs on every push and pull request:
 
-GitHub Actions automates the release on every push to `master` ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)):
+1. **check**: lint, type check, unit tests, build, Playwright, and Lighthouse.
+2. **build** (push to `master` only): bumps the version in [`package.json`](package.json) from the last commit message (patch by default, minor for `feat:`, major for `BREAKING CHANGE` or `!:`), then builds the Pages artifact.
+3. **deploy**: publishes the artifact to GitHub Pages.
+4. **release**: after a successful deploy, commits `chore(release): vX.Y.Z [skip ci]`, tags `vX.Y.Z`, and creates a GitHub Release with generated notes.
 
-1. `flutter pub get`
-2. `dart run slang`
-3. `flutter analyze`
-4. `flutter test`
-5. **Auto-bump [`pubspec.yaml`](pubspec.yaml) version** based on the last commit message:
-   * default: patch bump (`1.2.0` to `1.2.1`)
-   * `feat(scope):` prefix: minor bump (`1.2.0` to `1.3.0`)
-   * `BREAKING CHANGE` or `feat!:` / `fix!:`: major bump (`1.2.0` to `2.0.0`)
-   * build number always set to `$GITHUB_RUN_NUMBER`
-6. `flutter build web --release --build-number=$GITHUB_RUN_NUMBER`
-7. Publish `build/web/` to the `gh-pages` branch
-8. Commit the bumped version back to `master` (`chore(release): vX.Y.Z [skip ci]`)
-9. Tag the commit `vX.Y.Z`
-10. Create a GitHub Release with auto-generated notes
+A manual run with `update_snapshots=true` regenerates the Linux visual baselines and commits them to the branch.
 
-Pull requests against `master` run analyze + test + build but skip the bump, deploy, and release steps.
+## Design notes
 
-Live URL: [guilhermeeng99.github.io](https://guilhermeeng99.github.io).
+* **Palette**: two colors drive everything, Gelo `#EFF1EE` (off-white) and Preto quente `#161412` (warm near-black). Neutrals are mixed from that pair. There are no gradients or accent hues, so the color comes from the project images. The site always opens in the light theme; dark is the inverted pair, one toggle away, and remembered.
+* **Type**: Space Grotesk for display, Inter for body, JetBrains Mono for labels.
+* **Motion**: masked title reveals, count-up stats, decoding mono labels, image curtains with parallax, a scroll-drawn timeline, letter-roll hovers, magnetic buttons, card tilt, and smooth scroll. Pointer effects only run on devices with a fine pointer.
+* **Accessibility**: with reduced motion turned on, nothing animates and the motion code is never downloaded. If the motion layer fails or is slow, a failsafe shows everything within 3 seconds. Collapsed panels stay reachable without JavaScript, contrast meets WCAG AA in both themes, and the menu supports keyboard and Escape.
 
 ## Conventions and specs
 
-* Project conventions: [CLAUDE.md](CLAUDE.md) (architecture, code style, state management, theme, routing, sections, i18n, testing, performance, plan mode, quality gate).
-* Design specs: [docs/specs/](docs/specs/) (ADR-style: Context, Requirements, Design, Tasks, Verification). Template and naming rules in [docs/specs/README.md](docs/specs/README.md).
+* Project conventions: [CLAUDE.md](CLAUDE.md).
+* Design specs: [docs/specs/](docs/specs/), including the Flutter to Astro migration in [0008](docs/specs/0008-migrate-to-astro.md). Template in [docs/specs/README.md](docs/specs/README.md).
 * Active and planned work: [docs/roadmap.md](docs/roadmap.md).
 
 ## Links

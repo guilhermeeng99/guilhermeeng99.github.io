@@ -1,0 +1,50 @@
+import type { Page } from '@playwright/test';
+import { THEME_STORAGE_KEY, type Theme } from '~/lib/theme';
+import { expect, test } from './fixtures';
+
+interface VisualCase {
+  name: string;
+  width: number;
+  height: number;
+  theme: Theme;
+}
+
+const CASES: readonly VisualCase[] = [
+  { name: 'home-390-light', width: 390, height: 844, theme: 'light' },
+  { name: 'home-768-light', width: 768, height: 1024, theme: 'light' },
+  { name: 'home-1440-light', width: 1440, height: 900, theme: 'light' },
+  { name: 'home-1440-dark', width: 1440, height: 900, theme: 'dark' },
+];
+
+// Reduced motion renders the final layout with no reveal pre-states, so shots are deterministic.
+test.use({ reducedMotion: 'reduce' });
+
+/** Seeded before load, so the head script paints the theme directly (no toggle, no cross-fade). */
+async function seedTheme(page: Page, theme: Theme): Promise<void> {
+  await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), {
+    key: THEME_STORAGE_KEY,
+    value: theme,
+  });
+}
+
+/** Lazy images below the fold never load in a full-page shot unless forced to. */
+async function settleAssets(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    for (const img of Array.from(document.images)) img.loading = 'eager';
+  });
+  await page.waitForFunction(() =>
+    Array.from(document.images).every((img) => img.complete && img.naturalWidth > 0),
+  );
+  await page.evaluate(() => document.fonts.ready);
+}
+
+for (const visual of CASES) {
+  test(visual.name, async ({ page }) => {
+    await page.setViewportSize({ width: visual.width, height: visual.height });
+    await seedTheme(page, visual.theme);
+    await page.goto('/', { waitUntil: 'load' });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', visual.theme);
+    await settleAssets(page);
+    await expect(page).toHaveScreenshot(`${visual.name}.png`, { fullPage: true });
+  });
+}

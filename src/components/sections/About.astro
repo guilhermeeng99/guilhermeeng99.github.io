@@ -1,0 +1,73 @@
+---
+import CredentialBadge from '~/components/ui/CredentialBadge.astro';
+import SectionTitle from '~/components/ui/SectionTitle.astro';
+import StatCard from '~/components/ui/StatCard.astro';
+import { site } from '~/content/site';
+
+const { about } = site;
+// Toptal gets the verified seal, Arc the medal (same order as the credentials list).
+const credentialIcons = ['verified', 'medal'] as const;
+---
+
+<section class="section" id="about" aria-labelledby="about-title">
+  <div class="wrap">
+    <SectionTitle id="about" title={about.title} subtitle={about.subtitle} />
+    <div class="about-grid">
+      <div class="bio">
+        {about.bio.map((paragraph) => <p data-rise>{paragraph}</p>)}
+      </div>
+      <ul class="stats">
+        {about.stats.map((stat) => <StatCard stat={stat} />)}
+      </ul>
+    </div>
+    <div class="creds">
+      {
+        about.credentials.map((credential, i) => (
+          <CredentialBadge credential={credential} icon={credentialIcons[i] ?? 'verified'} />
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: clamp(40px, 6vw, 80px);
+    align-items: start;
+  }
+  .bio p {
+    color: var(--text-2);
+    font-size: 16.5px;
+    line-height: 1.75;
+  }
+  .bio p + p {
+    margin-top: 20px;
+  }
+  .bio p:first-child {
+    font: 500 clamp(21px, 2vw, 25px) / 1.5 var(--font-display);
+    letter-spacing: -0.015em;
+    color: var(--fg);
+  }
+  .stats {
+    display: grid;
+    gap: 12px;
+  }
+  .creds {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: clamp(48px, 6vw, 72px);
+  }
+  @media (max-width: 767px) {
+    .about-grid {
+      grid-template-columns: 1fr;
+    }
+    .stats {
+      order: -1;
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

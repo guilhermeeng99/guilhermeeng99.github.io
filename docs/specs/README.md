@@ -7,15 +7,15 @@ Single-file, ADR-style specs for non-trivial changes in this repo. Each spec cap
 Write a spec for:
 
 * New portfolio sections (Hero / About / Projects / Resume / Skills / Contact-level features).
-* New cross-cutting infrastructure (Firebase service, remote config pattern, routing changes, theme overhauls, test conventions).
-* Refactors that touch more than ~3 files or cross feature boundaries.
+* New cross-cutting infrastructure (a runtime data source, analytics, theme or token overhauls, motion system changes, CI/deploy, test conventions).
+* Refactors that touch more than ~3 files or cross the content / components / scripts boundaries.
 * Anything you'd want to explain twice.
 
 Skip for:
 
 * Typo fixes, dependency bumps, one-line bug fixes.
 * Isolated cosmetic tweaks (padding, copy changes).
-* Adding a project entry through the existing `ProjectsSectionData` flow (the checklist in [`CLAUDE.md`](../../CLAUDE.md) is sufficient).
+* Adding a project entry through the existing [`src/content/projects.ts`](../../src/content/projects.ts) flow (the checklist in [`CLAUDE.md`](../../CLAUDE.md) is sufficient).
 
 ## File naming
 
@@ -24,7 +24,7 @@ docs/specs/NNNN-<slug>.md
 ```
 
 * `NNNN` — zero-padded, four-digit, **monotonic** (never reused, never reordered). Next spec = highest existing + 1.
-* `<slug>` — kebab-case, concise, describes the change (not the status). Examples: `portfolio-sections`, `remote-config`, `theme-system`, `language-toggle`.
+* `<slug>` — kebab-case, concise, describes the change (not the status). Examples: `portfolio-sections`, `theme-system`, `migrate-to-astro`, `language-toggle`.
 * One spec per change. If a change outgrows a single file (~400 lines), split it by introducing follow-up specs that reference the original.
 
 ## Status values
@@ -59,9 +59,9 @@ What must be true when this is done. Bullet list of observable, testable stateme
 How the change is structured. Call out:
 
 - Files to be created, modified, or deleted (with paths).
-- Existing utilities / widgets / entities being reused (`GlassCard`, `ResponsiveLayout`, `ScrollFadeIn`, `TypeEnum`, etc.).
-- Data flow (UI → UseCase → Repository → Service).
-- Theme tokens, i18n keys, Remote Config keys touched.
+- Existing components, scripts and helpers being reused (`SectionTitle`, `Expander`, `Chip`, motion modules, `src/lib` helpers, etc.).
+- Data flow (content module → section component → ui component; client script → motion module).
+- Design tokens, content fields and public files touched; motion gates (reduced motion, fine pointer, no-JS fallback).
 - Trade-offs considered and rejected (one line each).
 
 For specs written before implementation, fill this section **in plan mode** so design thinking is preserved with the feature.
@@ -72,19 +72,18 @@ Ordered, checkable implementation steps. Granular enough that each one is a cohe
 
 - [ ] ...
 - [ ] ...
-- [ ] Run `dart run slang` (if i18n touched)
-- [ ] Run `flutter analyze` — zero issues
-- [ ] Run `flutter test` — all tests pass
+- [ ] Run `npm run verify` — lint, type check, unit, build, e2e, Lighthouse all green
 - [ ] Verify all items in `## Verification`
 
 ## Verification
 
 How to confirm the change works end-to-end. Mix of automated and manual checks.
 
-- [ ] Tests in `test/<mirror-of-lib-path>` cover the new behavior
-- [ ] Manual: render at mobile / tablet / desktop breakpoints
-- [ ] Manual: all i18n keys resolve (no raw keys visible)
-- [ ] Manual: all Remote Config URLs launch correctly
+- [ ] Unit tests (`tests/unit/`) or e2e assertions (`tests/e2e/`) cover the new behavior
+- [ ] Manual: render at 390 / 768 / 1440 in light and dark
+- [ ] Manual: reduced motion and JavaScript disabled still show all content
+- [ ] Manual: every new or changed link opens correctly
+- [ ] Lighthouse thresholds still pass (`npm run lhci`)
 - [ ] CI: `.github/workflows/deploy.yml` passes on the branch
 ```
 
@@ -101,7 +100,7 @@ How to confirm the change works end-to-end. Mix of automated and manual checks.
 
 Every requirement in `## Requirements` should be backed by either a test (preferred) or a manual verification step in `## Verification`. The Financo-derived rule applies: if a behavior matters enough to spec, it matters enough to test.
 
-Test files mirror the `lib/` tree under `test/` (e.g. `lib/core/remote_config/.../foo.dart` → `test/core/remote_config/.../foo_test.dart`). The harness lives at `test/harness/` — see [`test/harness/README.md`](../../test/harness/README.md).
+Unit tests live in [`tests/unit/`](../../tests/unit/) and cover pure helpers in `src/lib/` (e.g. `src/lib/count.ts` → `tests/unit/count.test.ts`) plus the content rules. Browser behavior is covered by Playwright specs in `tests/e2e/`, and performance budgets by Lighthouse CI. See [`CLAUDE.md`](../../CLAUDE.md) §Testing Rules.
 
 ## Current specs
 
@@ -120,3 +119,4 @@ ls docs/specs/
 * [0005 — Test Harness](0005-test-harness.md)
 * [0006 — Remove Firebase + Remote Config, Speed Up Loading](0006-remove-firebase-remote-config.md)
 * [0007 — Faster Web Cold Load](0007-faster-web-load.md)
+* [0008 — Migrate To Astro](0008-migrate-to-astro.md)

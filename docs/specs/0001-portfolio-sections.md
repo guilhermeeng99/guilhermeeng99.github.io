@@ -5,6 +5,8 @@
 
 ## Context
 
+> Implementation moved to [0008](0008-migrate-to-astro.md) (2026-12-21): the same six sections are now Astro components in `src/components/sections/`. The section structure described here still holds; links to Flutter files point to the `v1.7.0` tag.
+
 The portfolio site is a single-page Flutter Web app. Instead of multi-page routing, the main `HomePage` composes six stacked content sections — Hero, About, Projects, Resume, Skills, Contact — inside one vertically scrolling view. Navigation between sections is scroll-based: clicking a nav entry smoothly animates to a section, not a route change.
 
 This shape is not obvious from the routing layer (only two `go_router` routes exist: `/` → `LoadingPage`, `/home` → `HomePage`). The real structure lives in how sections register keys with the page, how the `NavBar` resolves those keys back to scroll offsets, and which shared widgets each section reuses. This spec documents that system as-built so future changes (adding a section, reordering, extracting a second page) have a single reference.
@@ -27,7 +29,7 @@ It also exists as the **calibration artifact for the spec workflow** — the fir
 
 ### Page composition
 
-`HomePage` ([lib/features/portfolio/presentation/pages/home_page.dart](../../lib/features/portfolio/presentation/pages/home_page.dart)) is a `StatefulWidget` owning:
+`HomePage` ([lib/features/portfolio/presentation/pages/home_page.dart](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/lib/features/portfolio/presentation/pages/home_page.dart)) is a `StatefulWidget` owning:
 
 * `ScrollController _scrollController`
 * `List<GlobalKey> _sectionKeys` — 6 keys generated in `initState`, indexed 0..5 in section order.
@@ -49,7 +51,7 @@ Hero CTAs reuse the same callback: `onExploreProjects: () => _scrollToSection(2)
 
 ### NavBar integration
 
-`NavBar` ([lib/app/widgets/nav_bar/nav_bar.dart](../../lib/app/widgets/nav_bar/nav_bar.dart)) receives:
+`NavBar` ([lib/app/widgets/nav_bar/nav_bar.dart](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/lib/app/widgets/nav_bar/nav_bar.dart)) receives:
 
 * `ScrollController scrollController` — for any scroll-position-aware visuals.
 * `void Function(int index) onSectionTap` — the scroll callback.
@@ -58,7 +60,7 @@ Desktop renders four `NavItem`s (About/Projects/Experience/Skills, indices 1..4)
 
 ### Section files
 
-All sections live under [lib/features/portfolio/presentation/widgets/](../../lib/features/portfolio/presentation/widgets/). Two conventions coexist intentionally:
+All sections live under [lib/features/portfolio/presentation/widgets/](https://github.com/guilhermeeng99/guilhermeeng99.github.io/tree/v1.7.0/lib/features/portfolio/presentation/widgets/). Two conventions coexist intentionally:
 
 | Section  | Class             | File                                                | Shape    |
 | -------- | ----------------- | --------------------------------------------------- | -------- |
@@ -86,7 +88,7 @@ Hero and Contact don't use `SectionTitle` — Hero has its own layout, Contact u
 
 ### Domain entities
 
-[lib/features/portfolio/domain/entities/](../../lib/features/portfolio/domain/entities/):
+[lib/features/portfolio/domain/entities/](https://github.com/guilhermeeng99/guilhermeeng99.github.io/tree/v1.7.0/lib/features/portfolio/domain/entities/):
 
 * `project_data.dart` — `ProjectsSectionData`, `ProjectCompany`, `ProjectAward`. Static factories `ProjectsSectionData.projects(remote)` and `.otherProjects(remote)` build the lists from i18n + Remote Config.
 * `resume_data.dart` — `ResumeSectionData` (`resumes` static list), `EducationData` (`educations` static list).
@@ -122,7 +124,7 @@ Retrospective. The work is shipped; this list is a completeness check against as
 ## Verification
 
 * [x] CI: [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) runs `flutter analyze` + `flutter build web --release` green on `master`.
-* [x] Tests: [`test/app/widgets/scroll_fade_in_test.dart`](../../test/app/widgets/scroll_fade_in_test.dart), [`test/app/widgets/nav_bar/mobile_menu_button_test.dart`](../../test/app/widgets/nav_bar/mobile_menu_button_test.dart), [`test/app/widgets/section_title_test.dart`](../../test/app/widgets/section_title_test.dart), [`test/app/widgets/glass_card_test.dart`](../../test/app/widgets/glass_card_test.dart) cover the shared widgets behind this system.
+* [x] Tests: [`test/app/widgets/scroll_fade_in_test.dart`](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/test/app/widgets/scroll_fade_in_test.dart), [`test/app/widgets/nav_bar/mobile_menu_button_test.dart`](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/test/app/widgets/nav_bar/mobile_menu_button_test.dart), [`test/app/widgets/section_title_test.dart`](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/test/app/widgets/section_title_test.dart), [`test/app/widgets/glass_card_test.dart`](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/test/app/widgets/glass_card_test.dart) cover the shared widgets behind this system.
 * [ ] Manual: render `/home` at 360px (mobile), 800px (tablet), 1440px (desktop) — every section legible, no overflows.
 * [ ] Manual: tap each `NavBar` entry — page smoothly scrolls to the correct section with ~80px breathing room under the nav.
 * [ ] Manual: tap Hero "Explore Projects" → scrolls to Projects. Tap "Get In Touch" → scrolls to Contact.

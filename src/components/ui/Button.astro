@@ -1,0 +1,100 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+import type { IconName } from './icons';
+import RollText from './RollText.astro';
+
+type Props = {
+  label: string;
+  variant?: 'primary' | 'ghost';
+  size?: 'md' | 'sm';
+  icon?: IconName;
+  /** Letter-roll hover on the label (off for toggles whose label sits next to extra content). */
+  roll?: boolean;
+  /** Opens in a new tab with a safe rel. */
+  external?: boolean;
+  class?: string;
+} & Omit<HTMLAttributes<'a'>, 'class'> &
+  Omit<HTMLAttributes<'button'>, 'class' | 'type'> & { type?: 'button' | 'submit' };
+
+const {
+  label,
+  variant = 'primary',
+  size = 'md',
+  icon,
+  roll = true,
+  external = false,
+  class: className,
+  href,
+  type = 'button',
+  ...rest
+} = Astro.props;
+
+const classes = ['btn', `btn-${variant}`, size === 'sm' && 'btn-sm', roll && 'rolls', className];
+const externalAttrs = external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+---
+
+{
+  href ? (
+    <a class:list={classes} href={href} {...externalAttrs} {...rest}>
+      {icon && <Icon name={icon} />}
+      {roll ? <RollText text={label} /> : <span>{label}</span>}
+      <slot />
+    </a>
+  ) : (
+    <button class:list={classes} type={type} {...rest}>
+      {icon && <Icon name={icon} />}
+      {roll ? <RollText text={label} /> : <span>{label}</span>}
+      <slot />
+    </button>
+  )
+}
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    transition:
+      background-color 0.3s,
+      border-color 0.3s,
+      color 0.3s;
+  }
+  .btn :global(.icon) {
+    width: 17px;
+    height: 17px;
+  }
+  .btn-primary {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+  .btn-ghost {
+    border-color: var(--line-strong);
+    color: var(--fg);
+  }
+  .btn-ghost:hover {
+    border-color: var(--fg);
+  }
+  .btn-sm {
+    height: 38px;
+    padding: 0 16px;
+    font-size: 14px;
+    gap: 8px;
+  }
+  .btn-sm :global(.icon) {
+    width: 15px;
+    height: 15px;
+  }
+</style>

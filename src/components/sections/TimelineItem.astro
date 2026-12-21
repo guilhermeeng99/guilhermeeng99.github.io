@@ -1,0 +1,75 @@
+---
+interface Props {
+  period: string;
+  heading: string;
+  /** Company or school, employment type, location: joined with a middle dot. */
+  meta: readonly string[];
+  points: readonly string[];
+}
+
+const { period, heading, meta, points } = Astro.props;
+---
+
+<li class="tl-item">
+  <span class="tl-dot"></span>
+  <p class="mono tl-period" data-scramble>{period}</p>
+  <h4>{heading}</h4>
+  <p class="tl-meta">{meta.join(' · ')}</p>
+  <ul class="bullets">
+    {points.map((point) => <li>{point}</li>)}
+  </ul>
+</li>
+
+<style>
+  .tl-item {
+    position: relative;
+  }
+  .tl-item + .tl-item {
+    margin-top: 44px;
+  }
+  .tl-dot {
+    position: absolute;
+    left: -36px;
+    top: 3px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--fg);
+  }
+  .tl-period {
+    color: var(--muted);
+  }
+  h4 {
+    margin-top: 8px;
+    font: 600 20px/1.25 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .tl-meta {
+    margin-top: 4px;
+    color: var(--text-2);
+    font-size: 14.5px;
+  }
+  .bullets {
+    margin-top: 14px;
+    display: grid;
+    gap: 8px;
+  }
+  .bullets li {
+    position: relative;
+    padding-left: 18px;
+    color: var(--text-2);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .bullets li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.72em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+</style>

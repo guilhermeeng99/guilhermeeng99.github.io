@@ -1,0 +1,50 @@
+---
+import type { Project } from '~/content/types';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+  projects: readonly Project[];
+  /** How many leading cards load eagerly (above-the-fold candidates). */
+  eagerCount?: number;
+}
+
+// Two independent columns (even / odd), like the Flutter Row of Columns: masonry without a
+// library. On mobile the columns flatten and each card's --o restores reading order.
+const { projects, eagerCount = 0 } = Astro.props;
+const columns = [0, 1].map((parity) =>
+  projects.map((p, i) => ({ p, i })).filter(({ i }) => i % 2 === parity),
+);
+---
+
+<div class="pgrid">
+  {
+    columns.map((column) => (
+      <div class="pcol">
+        {column.map(({ p, i }) => (
+          <ProjectCard project={p} index={i} eager={i < eagerCount} />
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .pgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .pcol {
+    display: grid;
+    gap: 24px;
+  }
+  @media (max-width: 767px) {
+    .pgrid {
+      grid-template-columns: 1fr;
+    }
+    .pcol {
+      display: contents;
+    }
+  }
+</style>

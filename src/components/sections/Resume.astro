@@ -1,0 +1,73 @@
+---
+import Button from '~/components/ui/Button.astro';
+import SectionTitle from '~/components/ui/SectionTitle.astro';
+import { education } from '~/content/education';
+import { experience } from '~/content/experience';
+import { site } from '~/content/site';
+import type { Experience } from '~/content/types';
+import Timeline from './Timeline.astro';
+import TimelineItem from './TimelineItem.astro';
+
+const { resume } = site;
+
+function experienceMeta(role: Experience): string[] {
+  return [role.company, role.employmentType, role.location].filter(
+    (part): part is string => !!part,
+  );
+}
+---
+
+<section class="section" id="experience" aria-labelledby="experience-title">
+  <div class="wrap">
+    <SectionTitle id="experience" title={resume.title} subtitle={resume.subtitle} />
+    <div class="resume-grid">
+      <Timeline title={resume.experienceTitle} icon="briefcase">
+        {
+          experience.map((role) => (
+            <TimelineItem period={role.period} heading={role.title} meta={experienceMeta(role)} points={role.points} />
+          ))
+        }
+      </Timeline>
+      <Timeline title={resume.educationTitle} icon="cap">
+        {
+          education.map((school) => (
+            <TimelineItem
+              period={school.period}
+              heading={school.degree}
+              meta={[school.school, school.location]}
+              points={school.points}
+            />
+          ))
+        }
+      </Timeline>
+    </div>
+    <div class="resume-cta">
+      <Button href={resume.url} label={resume.download} icon="download" download data-magnetic data-rise />
+    </div>
+  </div>
+</section>
+
+<style>
+  .resume-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: clamp(40px, 6vw, 80px);
+    align-items: start;
+  }
+  .resume-cta {
+    display: flex;
+    justify-content: center;
+    margin-top: clamp(56px, 7vw, 88px);
+  }
+  @media (max-width: 1023px) {
+    .resume-grid {
+      gap: 48px;
+    }
+  }
+  @media (max-width: 767px) {
+    .resume-grid {
+      grid-template-columns: 1fr;
+      gap: 64px;
+    }
+  }
+</style>

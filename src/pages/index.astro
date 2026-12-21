@@ -1,0 +1,24 @@
+---
+import About from '~/components/sections/About.astro';
+import Contact from '~/components/sections/Contact.astro';
+import Hero from '~/components/sections/Hero.astro';
+import Nav from '~/components/sections/Nav.astro';
+import Projects from '~/components/sections/Projects.astro';
+import Resume from '~/components/sections/Resume.astro';
+import Skills from '~/components/sections/Skills.astro';
+import { site } from '~/content/site';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title={site.seo.title} description={site.seo.description}>
+  <a class="skip-link" href="#main">{site.a11y.skipToContent}</a>
+  <Nav />
+  <main id="main">
+    <Hero />
+    <About />
+    <Projects />
+    <Resume />
+    <Skills />
+    <Contact />
+  </main>
+</BaseLayout>

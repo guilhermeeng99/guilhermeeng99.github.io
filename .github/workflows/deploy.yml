@@ -6,111 +6,236 @@ on:
   pull_request:
     branches: [master]
   workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: Regenerate the Linux visual baselines and commit them to this branch
+        type: boolean
+        default: false
 
+# Least privilege by default; each job elevates only what it needs.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@v7
 
-      - uses: subosito/flutter-action@v2
+      - uses: actions/setup-node@v7
         with:
-          channel: stable
-          # Pinned: the next stable deprecates package:flutter/material.dart and fails analyze.
-          flutter-version: 3.47.9
-          cache: true
+          node-version-file: .nvmrc
+          cache: npm
 
       - name: Install dependencies
-        run: flutter pub get
+        run: npm ci
 
-      - name: Generate i18n (slang)
-        run: dart run slang
+      - name: Lint and format
+        run: npx biome ci .
 
-      - name: Analyze
-        run: flutter analyze
+      - name: Type check
+        run: npx astro check
 
-      - name: Test
-        run: flutter test
+      - name: Unit tests
+        run: npx vitest run
 
+      - name: Build
+        run: npx astro build
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Smoke tests
+        run: npx playwright test --project smoke-desktop --project smoke-mobile
+
+      # Screenshots are only comparable on the OS that rendered them, so CI
+      # compares against the committed *-linux.png baselines. Until the first
+      # baseline run (dispatch with update_snapshots) creates them, skip
+      # instead of failing every build on missing snapshots.
+      - name: Visual tests
+        if: ${{ !inputs.update_snapshots && hashFiles('tests/e2e/**/*-linux.png') != '' }}
+        run: npx playwright test --project visual
+
+      - name: Lighthouse CI
+        run: npx lhci autorun
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+
+      - name: Upload Lighthouse reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  # Separate job so only this manual path gets write access to the repo:
+  # the check job above stays read-only on every event. It does not wait for
+  # check, so a red Lighthouse or smoke run cannot block creating baselines.
+  update-snapshots:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_snapshots }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npx astro build
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Regenerate visual baselines
+        run: npx playwright test --project visual --update-snapshots
+
+      - name: Commit Linux baselines
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- ':(glob)tests/e2e/**/*-linux.png'
+          if git diff --cached --quiet; then
+            echo "Baselines unchanged; nothing to commit."
+            exit 0
+          fi
+          git commit -m "test(visual): update Linux screenshot baselines [skip ci]"
+          git push origin "HEAD:${BRANCH}"
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-update
+          path: playwright-report/
+          if-no-files-found: ignore
+
+  build:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    needs: check
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
+      tag: ${{ steps.bump.outputs.tag }}
+      kind: ${{ steps.bump.outputs.kind }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Bump before building so the deployed site already carries the new
+      # version. The kind comes from the last commit message, same rules as
+      # the Flutter pipeline: breaking -> major, feat -> minor, else patch.
       - name: Bump version
-        if: github.ref == 'refs/heads/master' && github.event_name == 'push'
         id: bump
         run: |
           set -e
-          CURRENT=$(grep '^version:' pubspec.yaml | sed 's/version: //')
-          SEMVER=$(echo "$CURRENT" | cut -d'+' -f1)
-          MAJOR=$(echo "$SEMVER" | cut -d'.' -f1)
-          MINOR=$(echo "$SEMVER" | cut -d'.' -f2)
-          PATCH=$(echo "$SEMVER" | cut -d'.' -f3)
+          CURRENT=$(node -p "require('./package.json').version")
           LAST_MSG=$(git log -1 --pretty=%B)
 
           if echo "$LAST_MSG" | grep -qE "BREAKING CHANGE|^[a-z]+(\([^)]+\))?!:"; then
-            MAJOR=$((MAJOR + 1))
-            MINOR=0
-            PATCH=0
             BUMP_KIND="major"
           elif echo "$LAST_MSG" | grep -qE "^feat(\([^)]+\))?:"; then
-            MINOR=$((MINOR + 1))
-            PATCH=0
             BUMP_KIND="minor"
           else
-            PATCH=$((PATCH + 1))
             BUMP_KIND="patch"
           fi
 
-          NEW_SEMVER="${MAJOR}.${MINOR}.${PATCH}"
-          NEW_VERSION="${NEW_SEMVER}+${GITHUB_RUN_NUMBER}"
-          sed -i "s/^version: .*/version: ${NEW_VERSION}/" pubspec.yaml
+          npm version "$BUMP_KIND" --no-git-tag-version
+          NEW_VERSION=$(node -p "require('./package.json').version")
 
           {
             echo "version=${NEW_VERSION}"
-            echo "semver=${NEW_SEMVER}"
-            echo "tag=v${NEW_SEMVER}"
+            echo "tag=v${NEW_VERSION}"
             echo "kind=${BUMP_KIND}"
           } >> "$GITHUB_OUTPUT"
 
           echo "Bumped (${BUMP_KIND}): ${CURRENT} -> ${NEW_VERSION}"
 
-      - name: Build web
-        run: |
-          flutter build web --release \
-            --wasm \
-            --base-href / \
-            --no-wasm-dry-run \
-            --build-number=$GITHUB_RUN_NUMBER
-
-      - name: Deploy to gh-pages
-        if: github.ref == 'refs/heads/master' && github.event_name == 'push'
-        uses: peaceiris/actions-gh-pages@v4
+      # Builds and uploads the Pages artifact. Pages must be set to
+      # "GitHub Actions" as its source (not the old gh-pages branch).
+      # package-manager is left to auto-detection on purpose: passing "npm"
+      # explicitly skips the lockfile lookup and breaks the npm cache path.
+      - name: Build and upload Pages artifact
+        uses: withastro/action@v6
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: build/web
+          node-version: 24
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  # Runs only after a successful deploy, so a tag and release never point at
+  # a version that failed to go live.
+  release:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      # The bump happened in the build job's own checkout, so re-apply the
+      # same version here to get the files to commit.
+      - name: Apply version
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: npm version "$VERSION" --no-git-tag-version
 
       - name: Commit and tag release
-        if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pubspec.yaml
-          git commit -m "chore(release): ${{ steps.bump.outputs.tag }} [skip ci]"
-          git tag ${{ steps.bump.outputs.tag }}
+          git add package.json package-lock.json
+          git commit -m "chore(release): ${TAG} [skip ci]"
+          # Annotated, because --follow-tags only pushes annotated tags.
+          git tag -a "$TAG" -m "$TAG"
           git push origin HEAD:master --follow-tags
 
       - name: Create GitHub Release
-        if: github.ref == 'refs/heads/master' && github.event_name == 'push'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ steps.bump.outputs.tag }}
-          name: ${{ steps.bump.outputs.tag }}
+          tag_name: ${{ needs.build.outputs.tag }}
+          name: ${{ needs.build.outputs.tag }}
           generate_release_notes: true

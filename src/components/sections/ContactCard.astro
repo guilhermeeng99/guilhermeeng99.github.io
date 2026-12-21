@@ -1,0 +1,88 @@
+---
+import BrandIcon from '~/components/ui/BrandIcon.astro';
+import Icon from '~/components/ui/Icon.astro';
+import type { ContactChannel } from '~/content/types';
+
+interface Props {
+  channel: ContactChannel;
+}
+
+const { channel } = Astro.props;
+const external = channel.kind !== 'email';
+const externalAttrs = external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+---
+
+<a class="card ccard" href={channel.url} {...externalAttrs} data-tilt data-rise>
+  <span class="ic">{channel.kind === 'email' ? <Icon name="mail" /> : <BrandIcon name={channel.kind} />}</span>
+  <span class="arrow"><Icon name="arrowUpRight" /></span>
+  <span class="ccard-label">{channel.label}</span>
+  <span class="ccard-value">{channel.display}</span>
+</a>
+
+<style>
+  .ccard {
+    position: relative;
+    display: block;
+    padding: 24px;
+  }
+  .ic {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    margin-bottom: 28px;
+    transition:
+      background-color 0.3s,
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .ccard:hover .ic {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+  .arrow {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    color: var(--muted);
+    transition:
+      transform 0.45s var(--ease-out),
+      color 0.3s;
+  }
+  .ccard:hover .arrow {
+    transform: translate(3px, -3px);
+    color: var(--fg);
+  }
+  .ccard-label {
+    display: block;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .ccard-value {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 767px) {
+    .ccard {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      column-gap: 16px;
+      align-items: center;
+      padding: 18px 20px;
+    }
+    .ic {
+      grid-row: span 2;
+      margin-bottom: 0;
+    }
+    .arrow {
+      top: 20px;
+      right: 20px;
+    }
+  }
+</style>

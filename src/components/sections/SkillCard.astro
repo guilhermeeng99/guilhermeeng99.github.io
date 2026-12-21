@@ -1,0 +1,52 @@
+---
+import Chip from '~/components/ui/Chip.astro';
+import Icon from '~/components/ui/Icon.astro';
+import type { SkillCategory } from '~/content/types';
+
+interface Props {
+  category: SkillCategory;
+}
+
+const { category } = Astro.props;
+---
+
+<article class="card skill" data-tilt data-rise>
+  <div class="skill-head">
+    <span class="ic"><Icon name={category.icon} /></span>
+    <h3>{category.title}</h3>
+  </div>
+  <ul class="chips">
+    {category.items.map((item) => <Chip label={item} />)}
+  </ul>
+</article>
+
+<style>
+  .skill {
+    padding: 28px;
+  }
+  .skill-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .ic {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+  }
+  h3 {
+    font: 600 19px/1.25 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .chips {
+    margin-top: 20px;
+  }
+  @media (max-width: 599px) {
+    .skill {
+      padding: 22px;
+    }
+  }
+</style>

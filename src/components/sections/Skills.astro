@@ -1,0 +1,29 @@
+---
+import SectionTitle from '~/components/ui/SectionTitle.astro';
+import { site } from '~/content/site';
+import { skillCategories } from '~/content/skills';
+import SkillCard from './SkillCard.astro';
+---
+
+<section class="section" id="skills" aria-labelledby="skills-title">
+  <div class="wrap">
+    <SectionTitle id="skills" title={site.skills.title} subtitle={site.skills.subtitle} />
+    <div class="sgrid">
+      {skillCategories.map((category) => <SkillCard category={category} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .sgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 767px) {
+    .sgrid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

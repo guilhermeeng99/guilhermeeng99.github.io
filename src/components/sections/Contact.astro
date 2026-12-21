@@ -1,0 +1,54 @@
+---
+import { site } from '~/content/site';
+import ContactCard from './ContactCard.astro';
+import Footer from './Footer.astro';
+
+const { contact, nav } = site;
+const index = nav.items.findIndex((item) => item.id === 'contact');
+const label = nav.items[index]?.label ?? '';
+---
+
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <span class="mono eyebrow" data-scramble>{site.eyebrow(index, label)}</span>
+    <h2 id="contact-title" data-split>{contact.title}</h2>
+    <p class="contact-sub" data-rise>{contact.subtitle}</p>
+    <div class="cgrid">
+      {contact.channels.map((channel) => <ContactCard channel={channel} />)}
+    </div>
+    <Footer />
+  </div>
+</section>
+
+<style>
+  .contact {
+    background: var(--sunk);
+    border-top: 1px solid var(--line);
+    text-align: center;
+    padding-bottom: 40px;
+  }
+  h2 {
+    font: 600 clamp(46px, 8vw, 112px) / 0.95 var(--font-display);
+    letter-spacing: -0.05em;
+  }
+  .contact-sub {
+    max-width: 34em;
+    margin: 24px auto 0;
+    font-size: 18px;
+    color: var(--text-2);
+  }
+  .cgrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 920px;
+    margin: clamp(48px, 6vw, 72px) auto 0;
+    text-align: left;
+  }
+  @media (max-width: 767px) {
+    .cgrid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+</style>
