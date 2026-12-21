@@ -124,8 +124,6 @@ export interface SiteContent {
     readonly projectImageAlt: (name: string) => string;
     readonly portraitAlt: (name: string) => string;
   };
-  /** "01 / About": section eyebrows are numbered by their position in the nav. */
-  readonly eyebrow: (index: number, label: string) => string;
   readonly nav: { readonly items: readonly NavItem[]; readonly cta: string };
   readonly hero: {
     readonly nameLines: readonly [string, string];

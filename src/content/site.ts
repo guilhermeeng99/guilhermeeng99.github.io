@@ -46,7 +46,6 @@ export const site = {
     projectImageAlt: (name) => `${name} app preview`,
     portraitAlt: (name) => `Portrait of ${name}`,
   },
-  eyebrow: (index, label) => `${String(index + 1).padStart(2, '0')} / ${label}`,
   nav: { items: navItems, cta: 'Get In Touch' },
   hero: {
     nameLines: ['Guilherme', 'Passos'],

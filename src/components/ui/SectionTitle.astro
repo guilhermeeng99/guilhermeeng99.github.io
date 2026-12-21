@@ -1,5 +1,4 @@
 ---
-import { site } from '~/content/site';
 import type { SectionId } from '~/content/types';
 
 interface Props {
@@ -10,12 +9,9 @@ interface Props {
 }
 
 const { id, title, subtitle } = Astro.props;
-const index = site.nav.items.findIndex((item) => item.id === id);
-const label = site.nav.items[index]?.label ?? '';
 ---
 
 <header class="stitle">
-  <span class="mono eyebrow" data-scramble>{site.eyebrow(index, label)}</span>
   <h2 id={`${id}-title`} data-split>{title}</h2>
   <p data-rise>{subtitle}</p>
 </header>
