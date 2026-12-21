@@ -1,0 +1,88 @@
+---
+import { Font } from 'astro:assets';
+import { readTokenColor, THEME_STORAGE_KEY } from '~/lib/theme';
+import '~/styles/global.css';
+import tokensCss from '~/styles/tokens.css?raw';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+
+// The browser chrome color follows the theme; values come from tokens.css (single source).
+const themeColors = {
+  light: readTokenColor(tokensCss, 'paper'),
+  dark: readTokenColor(tokensCss, 'ink'),
+};
+const storageKey = THEME_STORAGE_KEY;
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content={themeColors.light} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    {/* 1. Theme, before first paint so there is no flash. Mirrors resolveTheme() in
+        src/lib/theme.ts (unit tested): only an explicit stored choice switches to dark, and
+        prefers-color-scheme is never read (owner decision: the site always opens light). */}
+    <script is:inline define:vars={{ themeColors, storageKey }}>
+      (() => {
+        const root = document.documentElement;
+        let stored = null;
+        try {
+          stored = localStorage.getItem(storageKey);
+        } catch {}
+        root.dataset.theme = stored === 'dark' ? 'dark' : 'light';
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute('content', themeColors[root.dataset.theme]);
+      })();
+    </script>
+
+    {/* 2. Capabilities. html.js lets CSS collapse the no-JS expanded content; html.motion enables
+        the reveal pre-states. The failsafe drops .motion if the motion layer has not reported
+        ready in 3s, so a failed or blocked script can never leave content hidden. */}
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        root.classList.add('js');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        root.classList.add('motion');
+        setTimeout(() => {
+          if (!window.__motionReady) root.classList.remove('motion');
+        }, 3000);
+      })();
+    </script>
+
+    {/* 3. Legacy hash. The Flutter app routed through /#/ and /#/home; drop that hash so
+        anchor code never tries to resolve "/home" as an element id. */}
+    <script is:inline>
+      if (location.hash.startsWith('#/')) history.replaceState(null, '', location.pathname);
+    </script>
+
+    <Font cssVariable="--font-space-grotesk" preload />
+    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-jetbrains-mono" />
+
+    {/* TODO(stage 7, SEO): canonical, Open Graph, Twitter card, JSON-LD Person, favicons and
+        manifest go here, fed from site.seo. */}
+    <slot name="head" />
+  </head>
+  <body>
+    {/* Toptal "Top 3% Talent" verification link. Kept in static HTML so Toptal's badge
+        validator (which reads page source) can find it. Copied verbatim from the Flutter
+        web/index.html. */}
+    <a id="toptal-verification"
+     href="https://toptal.com/GdJa4L/worlds-top-talent"
+     style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">Top 3% Talent, Verified by Toptal</a>
+    <slot />
+    {/* TODO(stage 5, behavior): one bundled <script> importing src/scripts/main.ts. */}
+  </body>
+</html>

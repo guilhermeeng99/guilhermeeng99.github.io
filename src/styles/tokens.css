@@ -1,0 +1,70 @@
+/* Design tokens: the only file allowed to hold raw colors.
+   Two inputs drive every color on the page: --paper (Gelo off-white) and --ink (Preto quente).
+   Light theme = ink on paper; dark theme = paper on ink (inverted). Every neutral is a
+   color-mix() step between --fg and --bg so the pair stays coherent. No gradients, glows or
+   accent hues: the project images carry the color. */
+:root {
+  --paper: #eff1ee;
+  --ink: #161412;
+  --white: #fff;
+  --black: #000;
+
+  /* type (families come from the Astro Fonts API, which appends metric-matched fallbacks) */
+  --font-display: var(--font-space-grotesk);
+  --font-body: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+
+  /* shape + space */
+  --r-sm: 6px; /* chips, badges, tags */
+  --r-md: 10px; /* stat cards, small cards */
+  --r-lg: 14px; /* project cards, photo */
+  --maxw: 1120px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --section-y: clamp(72px, 8.5vw, 116px);
+  --nav-h: 72px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.7, 0, 0.2, 1);
+
+  /* letterboxed media (Movement Challenge): a near-black frame in both themes */
+  --contain-bg: color-mix(in oklab, var(--ink) 92%, var(--black));
+}
+
+/* semantic tokens: light */
+[data-theme="light"] {
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --surface: color-mix(in oklab, var(--paper) 55%, var(--white)); /* card: a fresh sheet */
+  --sunk: color-mix(in oklab, var(--paper) 95.5%, var(--ink)); /* band / chip fill */
+  --shadow:
+    0 1px 2px color-mix(in oklab, var(--ink) 5%, transparent),
+    0 10px 28px -20px color-mix(in oklab, var(--ink) 18%, transparent);
+  /* 66% (not 60%) keeps muted text at WCAG AA on the sunk contact band */
+  --muted-mix: 66%;
+  color-scheme: light;
+}
+
+/* semantic tokens: dark (inverted, derived from the same pair) */
+[data-theme="dark"] {
+  --bg: color-mix(in oklab, var(--ink) 86%, var(--black));
+  --fg: var(--paper);
+  --surface: color-mix(in oklab, var(--bg) 95%, var(--paper));
+  --sunk: color-mix(in oklab, var(--bg) 82%, var(--black));
+  --shadow: 0 1px 0 color-mix(in oklab, var(--paper) 4%, transparent);
+  --muted-mix: 60%;
+  color-scheme: dark;
+}
+
+/* derived neutrals */
+[data-theme] {
+  --text-2: color-mix(in oklab, var(--fg) 76%, var(--bg));
+  --muted: color-mix(in oklab, var(--fg) var(--muted-mix), var(--bg));
+  --line: color-mix(in oklab, var(--fg) 13%, var(--bg));
+  --line-strong: color-mix(in oklab, var(--fg) 30%, var(--bg));
+  --primary-hover: color-mix(in oklab, var(--fg) 86%, var(--bg));
+}
+
+@media (max-width: 599px) {
+  :root {
+    --nav-h: 64px;
+  }
+}
