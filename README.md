@@ -58,7 +58,7 @@ npm run dev     # http://localhost:4321
 
 ```
 src/
-├── pages/        # index.astro, 404.astro
+├── pages/        # index.astro, 404.astro, site.webmanifest.ts (generated manifest)
 ├── layouts/      # BaseLayout.astro (head, SEO, pre-paint scripts)
 ├── content/      # all copy and data, typed
 ├── components/   # ui/ building blocks and sections/
@@ -66,7 +66,7 @@ src/
 ├── scripts/      # theme, nav, expanders; motion/ is a lazy chunk
 ├── lib/          # pure helpers covered by unit tests
 └── assets/       # images and fonts
-public/           # résumé, icons, manifest, robots.txt, OG image
+public/           # résumé, icons, robots.txt, OG image
 tests/            # unit/ (Vitest) and e2e/ (Playwright)
 docs/             # roadmap and design specs
 ```
@@ -82,10 +82,10 @@ docs/             # roadmap and design specs
 
 ## Deploy and release
 
-[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs on every push and pull request:
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs on every push to `master`, every pull request to it, and once a month on a schedule:
 
 1. **check**: lint, type check, unit tests, build, Playwright, and Lighthouse.
-2. **build** (push to `master` only): bumps the version in [`package.json`](package.json) from the last commit message (patch by default, minor for `feat:`, major for `BREAKING CHANGE` or `!:`), then builds the Pages artifact.
+2. **build** (push to `master`, or the monthly scheduled run): on a push, bumps the version in [`package.json`](package.json) from the last commit message (patch by default, minor for `feat:`, major for `BREAKING CHANGE` or `!:`), then builds the Pages artifact. The monthly run only rebuilds and redeploys, with no version bump or release, so the years of experience stay current.
 3. **deploy**: publishes the artifact to GitHub Pages.
 4. **release**: after a successful deploy, commits `chore(release): vX.Y.Z [skip ci]`, tags `vX.Y.Z`, and creates a GitHub Release with generated notes.
 
@@ -93,7 +93,7 @@ A manual run with `update_snapshots=true` regenerates the Linux visual baselines
 
 ## Design notes
 
-* **Palette**: two colors drive everything, Gelo `#EFF1EE` (off-white) and Preto quente `#161412` (warm near-black). Neutrals are mixed from that pair. There are no gradients or accent hues, so the color comes from the project images. The site always opens in the light theme; dark is the inverted pair, one toggle away, and remembered.
+* **Palette**: two colors drive everything, Gelo `#EFF1EE` (off-white) and Preto quente `#161412` (warm near-black). Neutrals are mixed from that pair. There are no gradients. Color comes from the project images plus one accent, champagne gold, reserved for project award badges. The site always opens in the light theme; dark is the inverted pair, one toggle away, and remembered.
 * **Type**: Space Grotesk for display, Inter for body, JetBrains Mono for labels.
 * **Motion**: masked title reveals, count-up stats, decoding mono labels, image curtains with parallax, a scroll-drawn timeline, letter-roll hovers, magnetic buttons, card tilt, and smooth scroll. Pointer effects only run on devices with a fine pointer.
 * **Accessibility**: with reduced motion turned on, nothing animates and the motion code is never downloaded. If the motion layer fails or is slow, a failsafe shows everything within 3 seconds. Collapsed panels stay reachable without JavaScript, contrast meets WCAG AA in both themes, and the menu supports keyboard and Escape.

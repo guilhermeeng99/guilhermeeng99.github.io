@@ -24,7 +24,7 @@ src/
 │   └── sections/   # Nav (+MobileMenu, ThemeToggle), Hero, About, Projects (+ProjectGrid, ProjectCard), Resume (+Timeline, TimelineItem), Skills (+SkillCard), Contact (+ContactCard, Footer)
 ├── styles/         # tokens.css (only place for raw colors), global.css (base, utilities, motion pre-states)
 ├── scripts/        # main.ts entry: theme.ts, nav.ts, expanders.ts, dom.ts
-│   └── motion/     # Lazy chunk: index.ts + hero, lenis, reveals, scramble, counters, projects, timeline, pointer
+│   └── motion/     # Lazy chunk: index.ts + shared.ts (default ease, `required()` lookup), hero, lenis, reveals, scramble, counters, projects, timeline, pointer
 ├── lib/            # Pure, unit-tested helpers: count.ts, theme.ts, experience.ts, content-rules.ts
 └── assets/         # images/ (profile, projects/*.webp), fonts/*.woff2, icons/*.svg
 public/             # resume.pdf, favicons, robots.txt, og.png, flutter_service_worker.js (kill-switch)
@@ -46,7 +46,7 @@ Config lives at the root: [`astro.config.mjs`](astro.config.mjs) (site URL, Font
 
 ## Code Style
 
-* Functions: 5–25 lines. Split if longer.
+* Functions: up to ~25 lines. Split if longer.
 * Files: keep components and scripts under ~200 lines; extract a sub-component when markup is reused or a section grows past ~150 lines.
 * One responsibility per function/component (SRP). One motion behavior per module in `scripts/motion/`.
 * Prefer small, composable components with typed `Props` over large ones.
@@ -54,14 +54,13 @@ Config lives at the root: [`astro.config.mjs`](astro.config.mjs) (site URL, Font
 ### Naming
 
 * `PascalCase.astro` components, `kebab-case.ts` / `camelCase.ts` modules (follow the folder's existing style), `camelCase` members, `PascalCase` types.
-* Names must be specific and intention-revealing.
 * Keep module exports minimal; expose only what's needed.
 * Avoid generic names like `data`, `manager`, `handler`.
 
 ### Control Flow
 
 * Prefer early returns over nested conditionals.
-* Maximum 2 levels of indentation.
+* Avoid deep nesting.
 
 ---
 
@@ -73,11 +72,7 @@ Config lives at the root: [`astro.config.mjs`](astro.config.mjs) (site URL, Font
 
 * Write **WHY**, not WHAT.
 * Preserve important context and decisions; do not strip meaningful comments during refactors.
-* Public helpers in `src/lib/` and exported script entry points document:
-
-  * intent
-  * parameters
-  * usage example (`@example`)
+* Public helpers in `src/lib/` document intent, parameters and a usage example (`@example`). Exported functions in `src/scripts/` document intent.
 
 ---
 
@@ -135,7 +130,7 @@ The bot-pushed release commit does **not** retrigger the workflow. Owner-only se
 
 ## Post-Change Checklist
 
-After every code change (features, fixes, refactors):
+After every code change (features, fixes, refactors), run the full list below. A docs-only change (Markdown files) needs just two checks: every relative link resolves, and the formatting (tables, lists, code fences) is intact.
 
 1. `npm run lint` → Biome clean (run `npm run format` to fix formatting).
 2. `npm run check` → **zero** errors, warnings, **and** hints.
@@ -146,7 +141,7 @@ After every code change (features, fixes, refactors):
 7. For UI changes, render in Chrome at 390, 768 and 1440 in both themes, plus reduced motion and JS disabled.
 8. Never add a `biome-ignore` or `@ts-expect-error` without a justification naming the rule and the reason.
 
-`npm run verify` runs steps 1–6 in one go; a green `verify` predicts a green CI.
+`npm run verify` runs steps 1–6 in one go. Its visual step compares against renders from the same OS, so on macOS a green `verify` does not cover the Linux baselines: a visible change can still fail CI until they are refreshed (step 5).
 
 ---
 
@@ -167,7 +162,7 @@ Skip for: typo fixes, dependency bumps, one-line bug fixes, adding a project ent
 
 1. Scaffold a new spec with `/spec <slug>` (or copy the template from [`docs/specs/README.md`](docs/specs/README.md)).
 2. Fill `## Context` and `## Requirements` (observable, testable statements).
-3. Enter **plan mode** to fill `## Design` — design thinking lands in the spec, not a throwaway plan.
+3. Enter **plan mode** to design the change. Once the plan is approved, write it into the spec's `## Design` before any code.
 4. Derive `## Tasks` from `## Design`; work through them one commit at a time.
 5. Tick `## Verification` before marking the spec `shipped`.
 6. If the approach materially changes during implementation, update the spec rather than letting it drift.
@@ -188,7 +183,6 @@ See [`docs/specs/README.md`](docs/specs/README.md) for the canonical template an
 
 * Every bug fix must include a regression test (unit if the logic can live in `src/lib/`, otherwise an e2e assertion).
 * Every new helper in `src/lib/` has unit tests. Keep DOM-free logic there so it stays testable.
-* Tests follow F.I.R.S.T: Fast, Independent, Repeatable, Self-validating, Timely.
 
 ### Test layers
 
@@ -202,7 +196,7 @@ See [`docs/specs/README.md`](docs/specs/README.md) for the canonical template an
 ## Conventions
 
 * **Copy only in [`src/content/`](src/content/).** Components never contain literal user-facing text (labels and aria-labels included); add a field to `site.ts` or the relevant module and type it in `types.ts`.
-* **Raw colors only in [`src/styles/tokens.css`](src/styles/tokens.css).** Components use `var(--…)` tokens. Static files in `public/` (favicon, manifest) are the only accepted exception.
+* **Raw colors only in [`src/styles/tokens.css`](src/styles/tokens.css).** Components use `var(--…)` tokens. The static favicon in `public/` is the only accepted exception (the manifest reads its colors from the tokens).
 * **Scoped styles.** Each component owns a scoped `<style>`; `global.css` holds base rules, shared utilities and motion pre-states.
 * **Images via `astro:assets`.** Import images in content modules (type-checked at build) and render with `<Picture>`/`<Image>`; never reference `src/assets` by string path.
 * **Small client scripts.** Behavior lives in `src/scripts/*.ts`, bundled through `main.ts`. Inline scripts are reserved for the pre-paint head scripts in `BaseLayout`.
@@ -243,21 +237,23 @@ Two inputs drive every color: **Gelo** `#EFF1EE` (`--paper`) and **Preto quente*
 | ------------------ | --------------- | ---------------- | ---------------------------------------- |
 | Display / headings | Space Grotesk   | `--font-display` | Variable 300–700, tight letter-spacing   |
 | Body / UI          | Inter           | `--font-body`    | Variable 100–900                         |
-| Labels             | JetBrains Mono  | `--font-mono`    | 400; tags, badges, dates, the hero role  |
+| Labels             | JetBrains Mono  | `--font-mono`    | 400; tags, badges, dates, counts         |
 
 Space Grotesk and Inter are preloaded; JetBrains Mono is not.
 
----
+### Ornaments
 
-**No decorative "AI-look" ornaments.** The owner removed numbered section eyebrows ("01 / About") and decorative hairline dashes before labels because they read as AI-generated, along with the old gradients, glows and glass. Hierarchy comes from type, spacing and real content; don't reintroduce ornamental labels or rules.
+**No decorative "AI-look" ornaments**: no numbered section eyebrows ("01 / About"), decorative hairline dashes before labels, gradients, glows or glass. They read as AI-generated. Hierarchy comes from type, spacing and real content; don't add ornamental labels or rules of any kind. The design stays calm and typographic, and motion carries the expression.
+
+---
 
 ## Page structure
 
-[`src/pages/index.astro`](src/pages/index.astro) renders, inside `BaseLayout`: skip link → `Nav` → `<main>` with the six sections in order. Nav links are in-page anchors (`#about`, `#projects`, …) scrolled through Lenis or native scroll with a nav offset; the nav stays pinned at the top (solid once the page scrolls).
+[`src/pages/index.astro`](src/pages/index.astro) renders, inside `BaseLayout`: skip link → `Nav` → `<main>` with the six sections in order. Nav links are in-page anchors (`#about`, `#projects`, …) scrolled through Lenis or native scroll with a small fixed gap (`SECTION_GAP` in `nav.ts`, not the nav height; none for Contact); the nav stays pinned at the top (solid once the page scrolls).
 
 | Section   | Component                         | Notes                                                       |
 | --------- | --------------------------------- | ----------------------------------------------------------- |
-| Hero      | `Hero.astro`                      | Text left, photo right (`fetchpriority="high"`), CTAs to Projects and Contact |
+| Hero      | `Hero.astro`                      | Text left, photo right (`fetchpriority="high"`), CTAs to Projects and Contact. The role shows once, in bold, opening the description |
 | About     | `About.astro`                     | Bio + `StatCard` counters, `CredentialBadge` (Toptal, Arc)  |
 | Projects  | `Projects`, `ProjectGrid`, `ProjectCard` | 6 featured, "Other Projects" `Expander` with 11 more, "What I did" details per card |
 | Resume    | `Resume`, `Timeline`, `TimelineItem` | Experience + education timelines, résumé download         |
@@ -305,10 +301,10 @@ Shared UI: `SectionTitle` (title + subtitle), `Button`/`RollText` (letter-roll m
 
 ## Plan Mode
 
-For any feature with a spec, fill the `## Design` section **in plan mode** before writing code. Plan mode outputs land in the spec file rather than in a scratch plan file, so the design thinking is preserved with the feature and not lost between sessions.
+For any feature with a spec, design it **in plan mode** before writing code. Plan mode keeps its draft in its own plan file, so once the plan is approved, the first edit is to write that design into the spec's `## Design` section. That keeps the design thinking with the feature instead of losing it between sessions.
 
 ---
 
 ## Quality Gate
 
-Before claiming any task complete, the **Post-Change Checklist** above must pass. `npm run verify` codifies steps 1–6; a green `verify` predicts a green CI deploy.
+Before claiming a code change complete, the **Post-Change Checklist** above must pass; a docs-only change needs only its link and formatting checks. `npm run verify` codifies steps 1–6, with the macOS limit on visual tests noted there.

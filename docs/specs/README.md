@@ -24,7 +24,7 @@ docs/specs/NNNN-<slug>.md
 ```
 
 * `NNNN` — zero-padded, four-digit, **monotonic** (never reused, never reordered). Next spec = highest existing + 1.
-* `<slug>` — kebab-case, concise, describes the change (not the status). Examples: `portfolio-sections`, `theme-system`, `migrate-to-astro`, `language-toggle`.
+* `<slug>` — short and kebab-case, taken from the subject of the change, without verbs, articles or status. Examples: `portfolio-sections`, `theme-system`, `test-harness`, `language-toggle`.
 * One spec per change. If a change outgrows a single file (~400 lines), split it by introducing follow-up specs that reference the original.
 
 ## Status values
@@ -35,7 +35,7 @@ Mark `shipped` only after the `## Verification` checklist passes end-to-end.
 
 ## Template
 
-Copy the block below into a new `docs/specs/NNNN-<slug>.md` file. The `/spec` slash command ([`.claude/commands/spec.md`](../../.claude/commands/spec.md)) scaffolds this automatically — pass it a kebab-case slug.
+Copy the block below into a new `docs/specs/NNNN-<slug>.md` file. The `/spec` slash command ([`.claude/commands/spec.md`](../../.claude/commands/spec.md)) scaffolds this automatically — pass it a slug or a few words about the subject.
 
 ```markdown
 # NNNN — <Title>
@@ -64,7 +64,7 @@ How the change is structured. Call out:
 - Design tokens, content fields and public files touched; motion gates (reduced motion, fine pointer, no-JS fallback).
 - Trade-offs considered and rejected (one line each).
 
-For specs written before implementation, fill this section **in plan mode** so design thinking is preserved with the feature.
+For specs written before implementation, design **in plan mode** and write the approved plan here before any code, so design thinking is preserved with the feature.
 
 ## Tasks
 
@@ -91,7 +91,7 @@ How to confirm the change works end-to-end. Mix of automated and manual checks.
 
 1. Create `docs/specs/NNNN-<slug>.md` from the template (`/spec <slug>` is the easiest path).
 2. Fill `## Context` and `## Requirements`.
-3. Enter plan mode and fill `## Design` — the plan output lands in this file, not a throwaway plan.
+3. Enter plan mode to design the change. Once the plan is approved, write it into `## Design` in this file.
 4. Derive `## Tasks` from `## Design`; work through them one commit at a time.
 5. Tick `## Verification` before marking the spec `shipped`.
 6. If the approach materially changes during implementation, **update the spec** rather than letting it drift. If it becomes obsolete, set status `superseded-by-NNNN` and point to the replacement.
@@ -104,7 +104,7 @@ Unit tests live in [`tests/unit/`](../../tests/unit/) and cover pure helpers in 
 
 ## Current specs
 
-The filesystem is the index — no separate list to keep in sync. List with:
+The files in this folder are the source of truth. `/spec` adds each new spec to the index below; if you create one by hand, add its line too. List with:
 
 ```bash
 ls docs/specs/

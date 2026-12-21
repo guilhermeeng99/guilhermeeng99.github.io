@@ -1,21 +1,21 @@
 ---
-description: Scaffold a new ADR-style spec at docs/specs/NNNN-<slug>.md and enter plan mode to fill the Design section
-argument-hint: <kebab-case-slug>
+description: Scaffold a new ADR-style spec at docs/specs/NNNN-<slug>.md and offer plan mode to design it
+argument-hint: <slug or a few words>
 ---
 
-Scaffold a new spec and drop into plan mode to design it.
+Scaffold a new spec, then offer plan mode to design it.
 
 ## Arguments
 
 The user has invoked `/spec` with these arguments: **$ARGUMENTS**
 
-Treat `$ARGUMENTS` as the kebab-case slug for the new spec (e.g. `blog-section`, `language-toggle`, `remote-config-migration`). If `$ARGUMENTS` is empty, ask the user for a slug before proceeding.
+Treat `$ARGUMENTS` as the subject of the new spec: a ready slug (e.g. `blog-section`, `language-toggle`, `remote-config-migration`) or a few words of prose. If `$ARGUMENTS` is empty, ask the user for a slug before proceeding.
 
 ## Steps
 
-1. **Validate the slug.** It must be lowercase, hyphen-separated, no spaces, no leading digits, no file extension. If it isn't, correct it silently (lowercase + replace spaces/underscores with hyphens) and tell the user the normalized form you're using.
+1. **Settle the slug.** It is a short kebab-case slug taken from the subject, without verbs or articles: `/spec add a blog section` gives `blog-section`. Lowercase, hyphen-separated, no leading digits, no file extension. If `$ARGUMENTS` isn't already in that form, derive the slug without asking, and tell the user which one you're using. Any leftover prose is a hint for the title.
 
-2. **Determine the next number.** Use the Glob tool on `docs/specs/[0-9][0-9][0-9][0-9]-*.md` to list existing specs. Parse the leading `NNNN` from each filename, take the max, add 1. If no specs exist, start at `0001`. Zero-pad to four digits.
+2. **Determine the next number.** List the existing specs that match `docs/specs/[0-9][0-9][0-9][0-9]-*.md`. Parse the leading `NNNN` from each filename, take the max, add 1. If no specs exist, start at `0001`. Zero-pad to four digits.
 
 3. **Read the template.** Read [`docs/specs/README.md`](../../docs/specs/README.md) and extract the markdown template block (fenced under a ` ```markdown ` fence). That block is the canonical template — do not improvise your own.
 
@@ -23,14 +23,15 @@ Treat `$ARGUMENTS` as the kebab-case slug for the new spec (e.g. `blog-section`,
    - `NNNN — <Title>` → `NNNN — <Title From Slug>` (slug → Title Case, hyphens → spaces; leave `<Title>` if the slug is too cryptic and ask the user for a title).
    - `**Date:** YYYY-MM-DD` → today's date in `YYYY-MM-DD` (use the `currentDate` system context if available, otherwise ask).
    - `**Status:** draft | in-progress | shipped | superseded-by-NNNN` → `**Status:** draft`.
-   - Leave all other template sections as-is (with their placeholder prose and empty bullet lists) for the user to fill.
+   - Leave all other template sections as-is (with their placeholder prose and empty bullet lists) at this step.
 
-5. **Report** the new file path to the user and ask whether they want you to enter plan mode now to collaboratively fill `## Context`, `## Requirements`, and `## Design`. If they say yes, use `ExitPlanMode`'s plan file (or the new spec file directly — plan mode can target the spec) to draft design thinking that lands in the spec rather than a throwaway plan.
+5. **Add the spec to the index.** Append one line at the end of `## Index` in [`docs/specs/README.md`](../../docs/specs/README.md), in the same format as the others: `* [NNNN — <Title>](NNNN-<slug>.md)`.
+
+6. **Report** the new file path to the user and offer, once, to continue now. If they accept, first fill `## Context` and `## Requirements` in the spec with them. Then enter plan mode to design the change and, once the plan is approved, write it into `## Design` before any code.
 
 ## Rules
 
-- Do not create any other files. Do not modify [`docs/specs/README.md`](../../docs/specs/README.md).
+- Do not create any other files. In [`docs/specs/README.md`](../../docs/specs/README.md), the index line from step 5 is the only change allowed.
 - Do not commit the new spec — leave that to the user.
 - Do not pre-fill `## Tasks` or `## Verification` with guesses; those emerge from `## Design`.
 - If the slug collides with an existing spec slug, append `-v2` (or `-v3`, etc.) and warn the user.
-- If the user supplies more than one word of freeform prose in `$ARGUMENTS` (e.g. `/spec add a blog section`), treat the first kebab-able token-group as the slug and use the rest as a hint for the title.
