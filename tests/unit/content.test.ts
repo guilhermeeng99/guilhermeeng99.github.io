@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { education } from '~/content/education';
 import { experience } from '~/content/experience';
 import { featuredProjects, otherProjects, projects } from '~/content/projects';
@@ -6,7 +6,6 @@ import { site } from '~/content/site';
 import { skillCategories } from '~/content/skills';
 import { collectLinks, collectStrings, isAllowedLink } from '~/lib/content-rules';
 import { parseCount } from '~/lib/count';
-import { yearsOfExperience } from '~/lib/experience';
 
 const allContent = { site, projects, experience, education, skillCategories };
 
@@ -30,6 +29,21 @@ const EXPECTED_ORDER = [
   'never_have_i_ever_x',
 ];
 
+/**
+ * The site content as a build on the given day would produce it. The years of experience are read
+ * from the clock while site.ts loads, so the clock is pinned before importing a fresh copy: a
+ * literal like "8+" checked against the real clock would break CI when the number turns over.
+ */
+async function siteBuiltOn(date: Date): Promise<typeof site> {
+  vi.useFakeTimers({ now: date, toFake: ['Date'] });
+  vi.resetModules();
+  try {
+    return (await import('~/content/site')).site;
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
 describe('copy rules', () => {
   it('contains no em-dash anywhere', () => {
     const offenders = collectStrings(allContent).filter((s) => s.includes('\u2014'));
@@ -48,13 +62,18 @@ describe('copy rules', () => {
 });
 
 describe('years of experience', () => {
-  it('derive from the Feb 2018 career start everywhere they appear', () => {
-    const years = `${yearsOfExperience({ year: 2018, month: 2 }, new Date())}+`;
-    const stat = site.about.stats.find((s) => s.label === 'Years of Experience');
+  it.each([
+    { built: 'December 2026', date: new Date(2026, 11, 21), years: '8+' },
+    { built: 'the last day of January 2027', date: new Date(2027, 0, 31), years: '8+' },
+    { built: 'February 2027', date: new Date(2027, 1, 15), years: '9+' },
+    { built: 'February 2028', date: new Date(2028, 1, 1), years: '10+' },
+  ])('read $years everywhere in a build from $built', async ({ date, years }) => {
+    const built = await siteBuiltOn(date);
+    const stat = built.about.stats.find((s) => s.label === 'Years of Experience');
     expect(stat?.value).toBe(years);
-    expect(site.hero.description).toContain(`${years} years`);
-    expect(site.seo.description).toContain(`${years} years`);
-    expect(site.about.bio[0]).toContain(`${years} years`);
+    expect(built.hero.description).toContain(`${years} years`);
+    expect(built.seo.description).toContain(`${years} years`);
+    expect(built.about.bio[0]).toContain(`${years} years`);
   });
 });
 
@@ -86,9 +105,10 @@ describe('projects', () => {
 });
 
 describe('stats', () => {
-  it('keep their suffixes and parse as counters', () => {
-    expect(site.about.stats.map((s) => s.value)).toEqual(['12M+', '8+', '20+', '14']);
-    for (const stat of site.about.stats) {
+  it('keep their suffixes and parse as counters', async () => {
+    const { stats } = (await siteBuiltOn(new Date(2026, 11, 21))).about;
+    expect(stats.map((s) => s.value)).toEqual(['12M+', '8+', '20+', '14']);
+    for (const stat of stats) {
       const parsed = parseCount(stat.value);
       expect(parsed, stat.value).not.toBeNull();
       expect(`${parsed?.value}${parsed?.suffix}`).toBe(stat.value);
