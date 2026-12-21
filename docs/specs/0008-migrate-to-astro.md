@@ -1,6 +1,6 @@
 # 0008 — Migrate To Astro
 
-**Status:** in-progress
+**Status:** shipped
 **Date:** 2026-12-21
 
 ## Context
@@ -163,14 +163,14 @@ One commit each, on branch `feat/astro-migration`, squash-merged as `feat!:`.
 - [x] CI/CD rewrite (check, build, deploy, release).
 - [x] Delete Flutter files and configs.
 - [x] Docs: CLAUDE.md, README, roadmap, spec template and index, supersede 0003/0004/0005/0007, spec 0008 → shipped.
-- [ ] Owner cutover actions, then merge with `feat!:`.
+- [x] Owner cutover actions, then merge with `feat!:` (PR #2, released as `v2.0.0` on 2026-12-21).
 
 ## Verification
-- [ ] `npm run verify` (biome ci, astro check, vitest, build, Playwright smoke and visual, lhci) is green locally and in PR CI.
-- [ ] Manual: Chrome at 390, 768 and 1440 in light and dark. Hover motion on desktop and touch behavior in mobile emulation look like the approved mockup.
-- [ ] Manual: reduced motion and JS disabled both show all content.
-- [ ] Manual: every outbound link (stores, award articles, GitHub, LinkedIn, Toptal, Arc, mailto, `/resume.pdf`) opens correctly.
-- [ ] After deploy: the live URL passes Lighthouse thresholds; initial transfer ≤ 400KB vs the 1.27MB baseline from 0007.
-- [ ] After deploy: `/#/home`, `/home`, `/resume.pdf`, `/harvest/`, `/mia/`, `/parrot/`, `/Toolzy/` and `/Investanco/` resolve; `view-source:` shows all copy and the Toptal anchor.
-- [ ] After deploy: the release produced the `v2.0.0` tag, a GitHub Release and the bumped `package.json` on master.
+- [x] `npm run verify` (biome ci, astro check, vitest, build, Playwright smoke and visual, lhci) is green locally and in PR CI.
+- [ ] Manual: Chrome at 390, 768 and 1440 in light and dark. Hover motion on desktop and touch behavior in mobile emulation look like the approved mockup. (Breakpoints and themes checked through the visual baselines; the hover and touch feel still needs a human pass.)
+- [x] Manual: reduced motion and JS disabled both show all content (asserted by the Playwright smoke suite).
+- [ ] Manual: every outbound link (stores, award articles, GitHub, LinkedIn, Toptal, Arc, mailto, `/resume.pdf`) opens correctly. (2026-12-21: all respond except the Farm vs Aliens Play Store listing, which returns 404 and was already broken on the Flutter site; Toptal answers 403 to scripts only, behind Cloudflare.)
+- [x] After deploy: the live URL passes Lighthouse thresholds; initial transfer ≤ 400KB vs the 1.27MB baseline from 0007. (Mobile, 3 runs: 100/100/100/100, LCP ~1.1s, CLS 0, 294KB.)
+- [x] After deploy: `/#/home`, `/home`, `/resume.pdf`, `/harvest/`, `/mia/`, `/parrot/`, `/Toolzy/` and `/Investanco/` resolve; `view-source:` shows all copy and the Toptal anchor.
+- [x] After deploy: the release produced the `v2.0.0` tag, a GitHub Release and the bumped `package.json` on master.
 - [ ] After deploy: Google Rich Results test validates the Person JSON-LD; an OG preview (LinkedIn Post Inspector) shows the image.
