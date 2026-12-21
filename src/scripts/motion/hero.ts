@@ -1,6 +1,5 @@
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
-import { scramble } from './scramble';
 import { EASE, required } from './shared';
 
 /** Matches --r-lg on the photo frame; clip-path needs it to keep the corners during the wipe. */
@@ -25,12 +24,7 @@ function photoTweens(tl: gsap.core.Timeline): void {
 
 /** Text, CTAs and socials arrive in a staggered cascade after the name starts. */
 function textTweens(tl: gsap.core.Timeline): void {
-  const role = required<HTMLElement>('[data-scramble-hero]');
-  tl.from(
-    '.hero-role',
-    { opacity: 0, y: 14, duration: 0.8, onStart: () => scramble(role, 900) },
-    0.65,
-  )
+  tl
     // The description is the LCP element, so it is painted from the first frame (no opacity
     // pre-state) and only rises into place; fading it in would push LCP past the budget.
     .from('.hero-desc', { y: 22, duration: 1 }, 0.8)
@@ -59,7 +53,7 @@ function navTweens(tl: gsap.core.Timeline): void {
 
 /**
  * The first-viewport entrance: name characters rise inside line masks (reverted after, so the
- * h1 is plain text again), then photo, role decode and the rest in a cascade.
+ * h1 is plain text again), then photo, description and the rest in a cascade.
  */
 export function initHero(): void {
   const split = splitName();
