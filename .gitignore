@@ -21,3 +21,6 @@ concepts/
 # Environment
 .env
 .env.*
+
+# Visual baselines are Linux-only (generated in CI); local macOS runs write darwin ones
+tests/e2e/**/*-darwin.png
