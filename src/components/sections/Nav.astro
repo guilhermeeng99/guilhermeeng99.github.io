@@ -49,16 +49,12 @@ const inlineLinks = site.nav.items.filter((item) => item.id !== 'contact');
     height: var(--nav-h);
     border-bottom: 1px solid transparent;
     transition:
-      transform 0.5s var(--ease-out),
       background-color 0.35s,
       border-color 0.35s;
   }
   .nav:global(.is-scrolled) {
     background: var(--bg);
     border-bottom-color: var(--line);
-  }
-  .nav:global(.is-hidden) {
-    transform: translateY(-100%);
   }
   .nav-inner {
     height: 100%;
