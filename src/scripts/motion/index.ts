@@ -57,8 +57,11 @@ function refreshAfterLoad(): void {
 /** Never leave content hidden: finish every tween, clear inline styles, drop the pre-states. */
 function revealEverything(error: unknown): void {
   console.error(error);
-  for (const trigger of ScrollTrigger.getAll()) trigger.kill();
+  // Finish tweens before killing triggers: killing a ScrollTrigger also kills its tween, which
+  // would leave a from() (the masked title lines) stuck at its hidden start and skip the
+  // onComplete that reverts the SplitText wrappers.
   for (const tween of gsap.globalTimeline.getChildren(true, true, false)) tween.progress(1);
+  for (const trigger of ScrollTrigger.getAll()) trigger.kill();
   gsap.set(ANIMATED, { clearProps: 'opacity,transform,clipPath' });
   restoreCounters();
   root.classList.remove('motion');
