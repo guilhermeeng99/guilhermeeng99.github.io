@@ -1,13 +1,16 @@
 # 0007 — Faster Web Cold Load
 
-**Status:** shipped
+**Status:** superseded-by-0008
+**Previously:** shipped
 **Date:** 2026-06-04
 
 ## Context
 
+> Superseded by [0008](0008-migrate-to-astro.md) (2026-12-21): the Flutter cold-load work was superseded by moving the site to static Astro output. Kept as a historical record; links to Flutter files point to the `v1.7.0` tag.
+
 After [0006](0006-remove-firebase-remote-config.md) removed Firebase and shortened the splash floor, the remaining first-load cost was the Flutter Web cold start itself:
 
-1. **Blank white frame** before the engine boots. [`web/index.html`](../../web/index.html) was bare (just `flutter_bootstrap.js`), so the browser painted nothing until the engine downloaded and rendered the first frame.
+1. **Blank white frame** before the engine boots. [`web/index.html`](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/web/index.html) was bare (just `flutter_bootstrap.js`), so the browser painted nothing until the engine downloaded and rendered the first frame.
 2. **Runtime font fetch.** `google_fonts` downloaded Inter / Space Grotesk / JetBrains Mono from `fonts.gstatic.com` on first paint, adding a network round-trip and a font-swap flash (FOUT).
 3. **Engine size.** The default `flutter build web` ships the CanvasKit JS engine (~1.5MB+). Flutter 3.44 can build WasmGC (skwasm), which is faster to load and execute, with an automatic JS/CanvasKit fallback for browsers without WasmGC.
 
@@ -15,8 +18,8 @@ This spec covers the three fixes.
 
 ## Requirements
 
-* [`web/index.html`](../../web/index.html) shall paint an instant splash (matching the in-app `LoadingPage`: `#0A1628` background + primary `#6C63FF` spinner) before the engine boots, and remove it on the engine's `flutter-first-frame` event.
-* Fonts shall be self-hosted (bundled in the app) with **no runtime network fetch**. `google_fonts` shall be removed from [`pubspec.yaml`](../../pubspec.yaml).
+* [`web/index.html`](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/web/index.html) shall paint an instant splash (matching the in-app `LoadingPage`: `#0A1628` background + primary `#6C63FF` spinner) before the engine boots, and remove it on the engine's `flutter-first-frame` event.
+* Fonts shall be self-hosted (bundled in the app) with **no runtime network fetch**. `google_fonts` shall be removed from [`pubspec.yaml`](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/pubspec.yaml).
 * The production build shall compile with `--wasm` so modern browsers load skwasm and others fall back to CanvasKit JS.
 * Bundled fonts shall be **subset to Latin** (Basic Latin + Latin-1 Supplement + smart punctuation) so they carry only the glyphs the site uses.
 * `font_awesome_flutter` shall be removed (it bundled ~0.5MB of unused Solid/Regular icon fonts; only the GitHub + LinkedIn brand marks are used). Those two render as vendored SVGs via `flutter_svg`.
@@ -26,13 +29,13 @@ This spec covers the three fixes.
 
 ### Instant HTML splash
 
-[`web/index.html`](../../web/index.html) gains an inline `<style>` + a `#splash` div (a CSS-animated spinner) painted immediately by the browser. A small inline script listens for `window`'s `flutter-first-frame` event, fades the splash via a CSS opacity transition, and removes it on `transitionend`. No assets referenced (avoids hashed-asset path issues), so it works from the very first byte of HTML.
+[`web/index.html`](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/web/index.html) gains an inline `<style>` + a `#splash` div (a CSS-animated spinner) painted immediately by the browser. A small inline script listens for `window`'s `flutter-first-frame` event, fades the splash via a CSS opacity transition, and removes it on `transitionend`. No assets referenced (avoids hashed-asset path issues), so it works from the very first byte of HTML.
 
 The splash colors mirror the dark `midnightOcean` preset (the default `ThemeCubit` start mode), so the handoff from HTML splash → Flutter `LoadingPage` is seamless.
 
 ### Self-hosted fonts
 
-`google_fonts` is removed. Font files live in `lib/app/assets/fonts/` and are declared under [`pubspec.yaml`](../../pubspec.yaml)'s `flutter: fonts:`:
+`google_fonts` is removed. Font files live in `lib/app/assets/fonts/` and are declared under [`pubspec.yaml`](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/pubspec.yaml)'s `flutter: fonts:`:
 
 * `Inter-Variable.ttf` — variable font, spans all weights used (400/500/600/700).
 * `SpaceGrotesk-Variable.ttf` — variable font (600/700 used).
@@ -40,7 +43,7 @@ The splash colors mirror the dark `midnightOcean` preset (the default `ThemeCubi
 
 Variable fonts let one file cover every weight; Flutter maps `fontWeight` to the `wght` axis automatically. `AppTheme` no longer calls `GoogleFonts.*` — it builds the type scale once in `_textTheme(TextTheme base, AppColorsExtension colors)` (deduping what were two identical blocks across light/dark) using `base.apply(fontFamily: 'Inter')` + `TextStyle(fontFamily: ...)` per role.
 
-[`test/flutter_test_config.dart`](../../test/flutter_test_config.dart)'s `HttpOverrides` (previously there to silence `google_fonts` fetches) stays as a generic hermetic-tests safety net; its comment is updated.
+[`test/flutter_test_config.dart`](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/test/flutter_test_config.dart)'s `HttpOverrides` (previously there to silence `google_fonts` fetches) stays as a generic hermetic-tests safety net; its comment is updated.
 
 ### `--wasm` build
 
@@ -52,7 +55,7 @@ Bundling full font files (Inter 859KB, Space Grotesk 133KB, JetBrains Mono 264KB
 
 ### Drop Font Awesome
 
-Only the GitHub and LinkedIn brand marks were used (both Brands family). `font_awesome_flutter` additionally bundled its Solid (~0.4MB) and Regular (~0.08MB) icon fonts with zero used glyphs, and icon tree-shaking did not drop them. The package is removed; the two marks are vendored as single-path SVGs in `lib/app/assets/icons/` and rendered with `flutter_svg`. A shared `SocialIcon` widget ([`lib/app/widgets/social_icon.dart`](../../lib/app/widgets/social_icon.dart)) renders an `Object` icon as either a Material `IconData` or a `String` SVG asset path (see `BrandIcons`), so `SocialButton` and the contact cards keep their existing `icon` API. A global `ThemeData.fontFamily` (Inter) is set so CanvasKit does not fall back to fetching Roboto for default-styled text.
+Only the GitHub and LinkedIn brand marks were used (both Brands family). `font_awesome_flutter` additionally bundled its Solid (~0.4MB) and Regular (~0.08MB) icon fonts with zero used glyphs, and icon tree-shaking did not drop them. The package is removed; the two marks are vendored as single-path SVGs in `lib/app/assets/icons/` and rendered with `flutter_svg`. A shared `SocialIcon` widget ([`lib/app/widgets/social_icon.dart`](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/lib/app/widgets/social_icon.dart)) renders an `Object` icon as either a Material `IconData` or a `String` SVG asset path (see `BrandIcons`), so `SocialButton` and the contact cards keep their existing `icon` API. A global `ThemeData.fontFamily` (Inter) is set so CanvasKit does not fall back to fetching Roboto for default-styled text.
 
 ### Trade-offs
 
@@ -62,8 +65,8 @@ Only the GitHub and LinkedIn brand marks were used (both Brands family). `font_a
 
 ## Tasks
 
-* [x] Add the instant splash + `flutter-first-frame` removal to [`web/index.html`](../../web/index.html).
-* [x] Vendor the three TTFs into `lib/app/assets/fonts/` and declare them in [`pubspec.yaml`](../../pubspec.yaml).
+* [x] Add the instant splash + `flutter-first-frame` removal to [`web/index.html`](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/web/index.html).
+* [x] Vendor the three TTFs into `lib/app/assets/fonts/` and declare them in [`pubspec.yaml`](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/pubspec.yaml).
 * [x] Remove `google_fonts`; rewrite `AppTheme` with `_textTheme` helper + `fontFamily`.
 * [x] Update `flutter_test_config.dart` + `app_theme_test.dart` comments.
 * [x] Add `--wasm` to the deploy build step.

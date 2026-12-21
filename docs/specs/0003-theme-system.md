@@ -1,9 +1,12 @@
 # 0003 — Theme System (Light + Dark)
 
-**Status:** shipped (retroactive — documents existing code as of 2026-05-06). **Amended by [0007](0007-faster-web-load.md) (2026-06-04):** `google_fonts` was dropped for self-hosted TTFs; `AppTheme` now uses `TextStyle(fontFamily: ...)` over `_textTheme(base, colors)` instead of `GoogleFonts.*`. The role/weight scale is unchanged.
+**Status:** superseded-by-0008
+**Previously:** shipped (retroactive — documents existing code as of 2026-05-06). **Amended by [0007](0007-faster-web-load.md) (2026-06-04):** `google_fonts` was dropped for self-hosted TTFs; `AppTheme` now uses `TextStyle(fontFamily: ...)` over `_textTheme(base, colors)` instead of `GoogleFonts.*`. The role/weight scale is unchanged.
 **Date:** 2026-05-06
 
 ## Context
+
+> Superseded by [0008](0008-migrate-to-astro.md) (2026-12-21): the Flutter `AppColorsExtension` presets (`midnightOcean` / `arcticLight`) were replaced by the Gelo / Preto quente tokens in `src/styles/tokens.css`. Kept as a historical record; links to Flutter files point to the `v1.7.0` tag.
 
 The portfolio originally shipped dark-only ("Midnight Ocean" palette). Light mode was added later (commit `b6ff247 [ADD] White mode`) without a redesign — the same token surface, two presets, a `ThemeCubit` driving `ThemeMode` from the nav bar's `ThemeToggleButton`. Documenting this prevents the "is this a dark-only project?" question from coming up again, and pins the contract so a future tweak (a third preset, system-following mode, persistence) has a baseline to evolve.
 
@@ -13,18 +16,18 @@ The unique-to-this-codebase choice is that `AppColorsExtension` is a `ThemeExten
 
 * The app shall support both light and dark themes, switchable at runtime.
 * Both themes shall expose the same token surface — a widget that reads `context.appColors.<token>` shall compile-fail at zero call sites when switching themes.
-* Theme state shall be a Cubit — `ThemeCubit` ([lib/app/theme/theme_cubit.dart](../../lib/app/theme/theme_cubit.dart)) — so `BlocBuilder` rebuilds `MaterialApp.router` on toggle.
+* Theme state shall be a Cubit — `ThemeCubit` ([lib/app/theme/theme_cubit.dart](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/lib/app/theme/theme_cubit.dart)) — so `BlocBuilder` rebuilds `MaterialApp.router` on toggle.
 * Initial mode is `ThemeMode.dark`. (No persistence today; a refresh resets to dark.)
 * The toggle UI lives in the nav bar (`ThemeToggleButton` in both desktop and mobile branches).
 * Color tokens shall be defined as a `ThemeExtension<AppColorsExtension>` so `lerp` interpolates correctly during theme animations and `copyWith` is available for one-off overrides.
 * Widgets shall **never** use raw `Color(0x...)` literals (with the documented exception of pure shadow constants in widgets where the shadow color isn't part of the palette).
-* Typography is centralised in `AppTheme.lightTheme` / `darkTheme` ([lib/app/theme/app_theme.dart](../../lib/app/theme/app_theme.dart)); widgets use `Theme.of(context).textTheme.<role>` and never inline `TextStyle`.
+* Typography is centralised in `AppTheme.lightTheme` / `darkTheme` ([lib/app/theme/app_theme.dart](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/lib/app/theme/app_theme.dart)); widgets use `Theme.of(context).textTheme.<role>` and never inline `TextStyle`.
 
 ## Design
 
 ### Tokens — `AppColorsExtension`
 
-[lib/app/theme/app_colors.dart](../../lib/app/theme/app_colors.dart) defines `AppColorsExtension extends ThemeExtension<AppColorsExtension>` with 11 `Color` tokens (`background`, `surface`, `surfaceLight`, `cardBorder`, `textPrimary`, `textSecondary`, `textMuted`, `primary`, `secondary`, `accent`, `success`, `divider`) and 3 `LinearGradient`s (`primaryGradient`, `heroGradient`, `cardGradient`).
+[lib/app/theme/app_colors.dart](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/lib/app/theme/app_colors.dart) defines `AppColorsExtension extends ThemeExtension<AppColorsExtension>` with 11 `Color` tokens (`background`, `surface`, `surfaceLight`, `cardBorder`, `textPrimary`, `textSecondary`, `textMuted`, `primary`, `secondary`, `accent`, `success`, `divider`) and 3 `LinearGradient`s (`primaryGradient`, `heroGradient`, `cardGradient`).
 
 Two presets are defined as `static const`:
 
@@ -48,7 +51,7 @@ The non-null assertion is intentional: every theme registers the extension (`ext
 
 ### Theme assembly — `AppTheme`
 
-[lib/app/theme/app_theme.dart](../../lib/app/theme/app_theme.dart) exposes `AppTheme.lightTheme` / `AppTheme.darkTheme` getters. Each:
+[lib/app/theme/app_theme.dart](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/lib/app/theme/app_theme.dart) exposes `AppTheme.lightTheme` / `AppTheme.darkTheme` getters. Each:
 
 1. Picks the matching `AppColorsExtension` preset.
 2. Starts from `ThemeData.dark()` / `ThemeData.light()` and `copyWith`s:
@@ -70,7 +73,7 @@ Typography roles by font:
 
 ### Toggle wiring
 
-`AppWidget` ([lib/app/app_widget.dart](../../lib/app/app_widget.dart)) wraps the router in `BlocProvider(create: (_) => ThemeCubit())` and a `BlocBuilder<ThemeCubit, ThemeMode>` whose builder returns `MaterialApp.router(theme: light, darkTheme: dark, themeMode: state, …)`. `ThemeToggleButton` ([lib/app/widgets/nav_bar/widgets/theme_toggle_button.dart](../../lib/app/widgets/nav_bar/widgets/theme_toggle_button.dart)) reads `context.watch<ThemeCubit>().isDark` for its icon and calls `context.read<ThemeCubit>().toggleTheme()` on tap, with a 300ms `RotationTransition` + `FadeTransition` between sun/moon icons.
+`AppWidget` ([lib/app/app_widget.dart](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/lib/app/app_widget.dart)) wraps the router in `BlocProvider(create: (_) => ThemeCubit())` and a `BlocBuilder<ThemeCubit, ThemeMode>` whose builder returns `MaterialApp.router(theme: light, darkTheme: dark, themeMode: state, …)`. `ThemeToggleButton` ([lib/app/widgets/nav_bar/widgets/theme_toggle_button.dart](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/lib/app/widgets/nav_bar/widgets/theme_toggle_button.dart)) reads `context.watch<ThemeCubit>().isDark` for its icon and calls `context.read<ThemeCubit>().toggleTheme()` on tap, with a 300ms `RotationTransition` + `FadeTransition` between sun/moon icons.
 
 ### Trade-offs considered and rejected
 
@@ -95,9 +98,9 @@ Retrospective. The work is shipped; this list is a completeness check against as
 
 ## Verification
 
-* [x] Tests: [`test/app/theme/theme_cubit_test.dart`](../../test/app/theme/theme_cubit_test.dart) covers initial state + toggle transitions.
-* [x] Tests: [`test/app/theme/app_colors_test.dart`](../../test/app/theme/app_colors_test.dart) covers `copyWith` field preservation, `lerp` interpolation, and the two presets exposing distinct values.
-* [x] Tests: [`test/app/theme/app_theme_test.dart`](../../test/app/theme/app_theme_test.dart) covers both themes registering `AppColorsExtension` and exposing the expected `textTheme` roles.
+* [x] Tests: [`test/app/theme/theme_cubit_test.dart`](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/test/app/theme/theme_cubit_test.dart) covers initial state + toggle transitions.
+* [x] Tests: [`test/app/theme/app_colors_test.dart`](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/test/app/theme/app_colors_test.dart) covers `copyWith` field preservation, `lerp` interpolation, and the two presets exposing distinct values.
+* [x] Tests: [`test/app/theme/app_theme_test.dart`](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/test/app/theme/app_theme_test.dart) covers both themes registering `AppColorsExtension` and exposing the expected `textTheme` roles.
 * [ ] Manual: tap `ThemeToggleButton` on `/home` — colors flip across all six sections without flicker; icon rotates between sun/moon.
 * [ ] Manual: navigate to a different section, toggle theme — section retains scroll position; `ScrollFadeIn` does not re-trigger.
 * [ ] Manual: with theme set to light, screen-reader contrast on text-secondary against background passes WCAG AA (informal check; no automated audit gating yet).

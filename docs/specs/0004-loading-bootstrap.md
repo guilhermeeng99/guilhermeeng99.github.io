@@ -1,9 +1,12 @@
 # 0004 — Loading + Bootstrap Flow
 
-**Status:** shipped (retroactive — documents existing code as of 2026-05-06). **Amended by [0006](0006-remove-firebase-remote-config.md) (2026-06-04):** Firebase init and Remote Config warmup were removed from the bootstrap, and the min-display floor dropped from 1800ms to **700ms**. Sections below describing Firebase/Remote Config init no longer reflect the code; see 0006.
+**Status:** superseded-by-0008
+**Previously:** shipped (retroactive — documents existing code as of 2026-05-06). **Amended by [0006](0006-remove-firebase-remote-config.md) (2026-06-04):** Firebase init and Remote Config warmup were removed from the bootstrap, and the min-display floor dropped from 1800ms to **700ms**. Sections below describing Firebase/Remote Config init no longer reflect the code; see 0006.
 **Date:** 2026-05-06
 
 ## Context
+
+> Superseded by [0008](0008-migrate-to-astro.md) (2026-12-21): the Flutter loading route and splash are gone; the Astro site is static HTML with pre-paint head scripts and no loading page. Kept as a historical record; links to Flutter files point to the `v1.7.0` tag.
 
 The portfolio's first frame is the `LoadingPage`. Behind that splash, three things must complete before the user lands on `/home`:
 
@@ -24,7 +27,7 @@ Without orchestration, an empty white frame shows until everything resolves; wit
 
 ## Design
 
-### `main.dart` ([lib/main.dart](../../lib/main.dart))
+### `main.dart` ([lib/main.dart](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/lib/main.dart))
 
 ```dart
 WidgetsFlutterBinding.ensureInitialized();
@@ -48,7 +51,7 @@ The locale call is **before** Firebase so `TranslationProvider` has a valid loca
 
 These providers are factories — the actual Firebase calls happen lazily when sections read them.
 
-### `LoadingPage._preload()` ([lib/features/loading/presentation/pages/loading_page.dart](../../lib/features/loading/presentation/pages/loading_page.dart))
+### `LoadingPage._preload()` ([lib/features/loading/presentation/pages/loading_page.dart](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/lib/features/loading/presentation/pages/loading_page.dart))
 
 ```
 preload:

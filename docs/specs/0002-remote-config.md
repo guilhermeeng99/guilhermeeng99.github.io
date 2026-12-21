@@ -61,7 +61,7 @@ This is invoked from `LoadingPage._initializeRemoteConfig()` while the splash is
 
 ### `RemoteConstants` accessor surface
 
-[lib/core/constants/app_constants.dart](../../lib/core/constants/app_constants.dart) exposes one getter per key (`resumeUrl`, `magicSortUrl`, `googlePlayBestOf2021Url`, …). This is the only API sections call. The widget tree provides it via `MultiRepositoryProvider` in `AppDependencies` (`lib/app/providers/remote_config_providers.dart`).
+[lib/core/constants/app_constants.dart](https://github.com/guilhermeeng99/guilhermeeng99.github.io/blob/v1.7.0/lib/core/constants/app_constants.dart) exposes one getter per key (`resumeUrl`, `magicSortUrl`, `googlePlayBestOf2021Url`, …). This is the only API sections call. The widget tree provides it via `MultiRepositoryProvider` in `AppDependencies` (`lib/app/providers/remote_config_providers.dart`).
 
 ### `FirebaseRemoteConfigServiceImpl` source-checked default
 
