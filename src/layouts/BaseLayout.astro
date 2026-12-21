@@ -1,15 +1,20 @@
 ---
 import { Font } from 'astro:assets';
+import { experience } from '~/content/experience';
+import { channel, site } from '~/content/site';
 import { readTokenColor, THEME_STORAGE_KEY } from '~/lib/theme';
 import '~/styles/global.css';
 import tokensCss from '~/styles/tokens.css?raw';
 
 interface Props {
-  title: string;
-  description: string;
+  title?: string;
+  description?: string;
+  /** Pages that must stay out of search results (the 404). Also drops the canonical link. */
+  noindex?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { seo } = site;
+const { title = seo.title, description = seo.description, noindex = false } = Astro.props;
 
 // The browser chrome color follows the theme; values come from tokens.css (single source).
 const themeColors = {
@@ -17,6 +22,33 @@ const themeColors = {
   dark: readTokenColor(tokensCss, 'ink'),
 };
 const storageKey = THEME_STORAGE_KEY;
+
+// Open Graph and JSON-LD need absolute URLs; `site` is set in astro.config.mjs.
+const siteUrl = Astro.site ?? new URL(Astro.url.origin);
+const absolute = (path: string) => new URL(path, siteUrl).href;
+const canonical = absolute(Astro.url.pathname);
+const ogImage = absolute(seo.image.path);
+
+/** Only a role still marked "Present" counts as the current employer. */
+const currentRole = experience.find((role) => role.period.endsWith('Present'));
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.owner,
+  jobTitle: seo.jobTitle,
+  description: seo.description,
+  url: absolute('/'),
+  image: absolute(site.hero.photo.src),
+  email: channel('email').url,
+  sameAs: [
+    channel('github').url,
+    channel('linkedin').url,
+    ...site.about.credentials.map((credential) => credential.url),
+  ],
+  ...(currentRole && { worksFor: { '@type': 'Organization', name: currentRole.company } }),
+};
+// Escaping "<" keeps any "</script>" inside a string from closing the tag early.
+const personJsonLd = JSON.stringify(person).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -34,6 +66,30 @@ const storageKey = THEME_STORAGE_KEY;
     />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={seo.siteName} />
+    <meta property="og:locale" content={seo.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(seo.image.width)} />
+    <meta property="og:image:height" content={String(seo.image.height)} />
+    <meta property="og:image:alt" content={seo.image.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={seo.image.alt} />
+    {!noindex && <script is:inline type="application/ld+json" set:html={personJsonLd} />}
 
     {/* 1. Theme, before first paint so there is no flash. Mirrors resolveTheme() in
         src/lib/theme.ts (unit tested): only an explicit stored choice switches to dark, and
@@ -77,8 +133,6 @@ const storageKey = THEME_STORAGE_KEY;
     <Font cssVariable="--font-inter" preload />
     <Font cssVariable="--font-jetbrains-mono" />
 
-    {/* TODO(stage 7, SEO): canonical, Open Graph, Twitter card, JSON-LD Person, favicons and
-        manifest go here, fed from site.seo. */}
     <slot name="head" />
   </head>
   <body>

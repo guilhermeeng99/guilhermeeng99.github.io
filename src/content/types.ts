@@ -87,10 +87,30 @@ export interface SectionHeader {
   readonly subtitle: string;
 }
 
+/** Social preview image served from public/ (rendered once from an HTML template). */
+export interface SeoImage {
+  /** Site-root path; BaseLayout resolves it against Astro.site, since OG needs absolute URLs. */
+  readonly path: string;
+  readonly width: number;
+  readonly height: number;
+  readonly alt: string;
+}
+
+/** Head metadata shared by every page (title, description, Open Graph, JSON-LD). */
+export interface SeoContent {
+  readonly title: string;
+  readonly description: string;
+  readonly siteName: string;
+  /** Open Graph locale, e.g. "en_US". */
+  readonly locale: string;
+  readonly jobTitle: string;
+  readonly image: SeoImage;
+}
+
 /** Shape of src/content/site.ts: every UI string outside the list-like content modules. */
 export interface SiteContent {
   readonly owner: string;
-  readonly seo: { readonly title: string; readonly description: string };
+  readonly seo: SeoContent;
   readonly a11y: {
     readonly skipToContent: string;
     readonly primaryNav: string;

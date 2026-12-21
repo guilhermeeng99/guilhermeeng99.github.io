@@ -7,7 +7,7 @@ import BaseLayout from '~/layouts/BaseLayout.astro';
 const { notFound } = site;
 ---
 
-<BaseLayout title={notFound.title} description={site.seo.description}>
+<BaseLayout title={notFound.title} description={notFound.message} noindex>
   <main class="not-found wrap">
     <a class="logo" href="/" aria-label={site.a11y.logoHome}><Logo /></a>
     <p class="mono code">{notFound.code}</p>

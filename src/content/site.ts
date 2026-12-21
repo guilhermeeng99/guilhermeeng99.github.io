@@ -8,6 +8,7 @@ const linkedinUrl = 'https://linkedin.com/in/guigapassos';
 
 /** Shared by the hero copy and the first stat (the i18n source linked them with @:app.total_downloads). */
 const totalDownloads = '12M+';
+const role = 'Senior Software Engineer';
 
 const navItems = [
   { id: 'about', label: 'About' },
@@ -20,8 +21,17 @@ const navItems = [
 export const site = {
   owner,
   seo: {
-    title: `${owner} - Senior Software Engineer`,
-    description: `Senior Software Engineer with 8+ years building Flutter, mobile, and full-stack products. Apps and games I've built have reached ${totalDownloads} downloads worldwide.`,
+    title: `${owner} - ${role}`,
+    description: `${role} with 8+ years building Flutter, mobile, and full-stack products. Apps and games I've built have reached ${totalDownloads} downloads worldwide.`,
+    siteName: owner,
+    locale: 'en_US',
+    jobTitle: role,
+    image: {
+      path: '/og.png',
+      width: 1200,
+      height: 630,
+      alt: `${owner}, ${role}. ${totalDownloads} downloads across apps and games.`,
+    },
   },
   a11y: {
     skipToContent: 'Skip to content',
