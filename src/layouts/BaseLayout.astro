@@ -25,7 +25,13 @@ const storageKey = THEME_STORAGE_KEY;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content={themeColors.light} />
+    {/* data-light / data-dark let the theme toggle (scripts/theme.ts) resync the color. */}
+    <meta
+      name="theme-color"
+      content={themeColors.light}
+      data-light={themeColors.light}
+      data-dark={themeColors.dark}
+    />
     <title>{title}</title>
     <meta name="description" content={description} />
 
@@ -85,6 +91,10 @@ const storageKey = THEME_STORAGE_KEY;
      href="https://toptal.com/GdJa4L/worlds-top-talent"
      style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">Top 3% Talent, Verified by Toptal</a>
     <slot />
-    {/* TODO(stage 5, behavior): one bundled <script> importing src/scripts/main.ts. */}
+    {/* Behavior (theme, nav, expanders) and, when allowed, the lazily imported motion layer.
+        Astro bundles this as a deferred module, so it never blocks the first paint. */}
+    <script>
+      import '~/scripts/main.ts';
+    </script>
   </body>
 </html>

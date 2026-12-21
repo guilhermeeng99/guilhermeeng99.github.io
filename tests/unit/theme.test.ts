@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { readTokenColor, resolveTheme } from '~/lib/theme';
+import { otherTheme, readTokenColor, resolveTheme } from '~/lib/theme';
 
 describe('resolveTheme', () => {
   it('defaults to light when nothing is stored', () => {
@@ -14,6 +14,13 @@ describe('resolveTheme', () => {
   it('falls back to light for unknown values', () => {
     expect(resolveTheme('light')).toBe('light');
     expect(resolveTheme('sepia')).toBe('light');
+  });
+});
+
+describe('otherTheme', () => {
+  it('flips between the two themes', () => {
+    expect(otherTheme('light')).toBe('dark');
+    expect(otherTheme('dark')).toBe('light');
   });
 });
 

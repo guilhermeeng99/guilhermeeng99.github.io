@@ -16,6 +16,15 @@ export function resolveTheme(stored: string | null): Theme {
 }
 
 /**
+ * The theme the toggle switches to from the current one.
+ *
+ * @example otherTheme('light') // 'dark'
+ */
+export function otherTheme(current: Theme): Theme {
+  return current === 'dark' ? 'light' : 'dark';
+}
+
+/**
  * Reads a raw color custom property (e.g. `--paper`) from CSS source. Lets `<meta theme-color>`
  * and the manifest reuse the values in tokens.css instead of repeating hex codes elsewhere.
  *
