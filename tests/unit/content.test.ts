@@ -6,6 +6,7 @@ import { site } from '~/content/site';
 import { skillCategories } from '~/content/skills';
 import { collectLinks, collectStrings, isAllowedLink } from '~/lib/content-rules';
 import { parseCount } from '~/lib/count';
+import { yearsOfExperience } from '~/lib/experience';
 
 const allContent = { site, projects, experience, education, skillCategories };
 
@@ -43,6 +44,23 @@ describe('copy rules', () => {
 
   it('serves the résumé from the site root', () => {
     expect(site.resume.url).toBe('/resume.pdf');
+  });
+});
+
+describe('years of experience', () => {
+  it('derive from the Feb 2018 career start everywhere they appear', () => {
+    const years = `${yearsOfExperience({ year: 2018, month: 2 }, new Date())}+`;
+    const stat = site.about.stats.find((s) => s.label === 'Years of Experience');
+    expect(stat?.value).toBe(years);
+    expect(site.hero.description).toContain(`${years} years`);
+    expect(site.seo.description).toContain(`${years} years`);
+    expect(site.about.bio[0]).toContain(`${years} years`);
+  });
+});
+
+describe('hero', () => {
+  it('opens the description with the role, which the hero emphasizes in place', () => {
+    expect(site.hero.description.startsWith(site.hero.role)).toBe(true);
   });
 });
 

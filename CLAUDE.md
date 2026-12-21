@@ -16,7 +16,7 @@ Static output, no backend, no runtime data sources. Every word is in the HTML at
 
 ```
 src/
-├── pages/          # index.astro (the single page), 404.astro
+├── pages/          # index.astro (the single page), 404.astro, site.webmanifest.ts
 ├── layouts/        # BaseLayout.astro: head, SEO, JSON-LD, inline theme/capability scripts, Toptal anchor
 ├── content/        # Typed copy and data: site.ts, projects.ts, experience.ts, education.ts, skills.ts, types.ts
 ├── components/
@@ -25,9 +25,9 @@ src/
 ├── styles/         # tokens.css (only place for raw colors), global.css (base, utilities, motion pre-states)
 ├── scripts/        # main.ts entry: theme.ts, nav.ts, expanders.ts, dom.ts
 │   └── motion/     # Lazy chunk: index.ts + hero, lenis, reveals, scramble, counters, projects, timeline, pointer
-├── lib/            # Pure, unit-tested helpers: count.ts, theme.ts, content-rules.ts
+├── lib/            # Pure, unit-tested helpers: count.ts, theme.ts, experience.ts, content-rules.ts
 └── assets/         # images/ (profile, projects/*.webp), fonts/*.woff2, icons/*.svg
-public/             # resume.pdf, favicons, site.webmanifest, robots.txt, og.png, flutter_service_worker.js (kill-switch)
+public/             # resume.pdf, favicons, robots.txt, og.png, flutter_service_worker.js (kill-switch)
 tests/
 ├── unit/           # Vitest: lib helpers + content rules
 └── e2e/            # Playwright: smoke + visual (Linux baselines)
@@ -127,6 +127,7 @@ Fully automated via [`.github/workflows/deploy.yml`](.github/workflows/deploy.ym
 3. **`deploy`** (needs `build`): `actions/deploy-pages` to the `github-pages` environment.
 4. **`release`** (only after a successful deploy): commits `chore(release): vX.Y.Z [skip ci]`, pushes an annotated tag `vX.Y.Z`, creates a GitHub Release with generated notes.
 5. **`update-snapshots`** (manual `workflow_dispatch` with `update_snapshots=true`): regenerates the Linux visual baselines and commits them back to the branch.
+6. **Monthly schedule** (1st of each month, 06:17 UTC): reruns `check`, `build` and `deploy` on `master` **without** a version bump or release, so build-time values (the years of experience) stay current.
 
 The bot-pushed release commit does **not** retrigger the workflow. Owner-only settings: Settings > Pages > Source must be "GitHub Actions", and the `github-pages` environment's branch policy must allow `master`.
 
@@ -230,7 +231,7 @@ See [`docs/specs/README.md`](docs/specs/README.md) for the canonical template an
 
 ## Theme
 
-Two inputs drive every color: **Gelo** `#EFF1EE` (`--paper`) and **Preto quente** `#161412` (`--ink`). No gradients, glows, blurred glass or accent hues; color comes only from project images.
+Two inputs drive every color: **Gelo** `#EFF1EE` (`--paper`) and **Preto quente** `#161412` (`--ink`). No gradients, glows or blurred glass. Color comes from the project images plus **one accent: champagne gold** (`--gold` fill, `--gold-deep` / `--gold-bright` text, `--gold-star` for the filled award star), reserved for project award badges so recognition stands out. Don't use gold anywhere else.
 
 * **Light is the default** and is rendered server-side (`data-theme="light"`). First visit is always light; `prefers-color-scheme` is deliberately ignored (owner decision).
 * **Dark** is the inverted pair (paper on ink), available through `ThemeToggle`, persisted in `localStorage` and applied by the head script before paint (no flash). `meta[name=theme-color]` follows the theme.
@@ -252,7 +253,7 @@ Space Grotesk and Inter are preloaded; JetBrains Mono is not.
 
 ## Page structure
 
-[`src/pages/index.astro`](src/pages/index.astro) renders, inside `BaseLayout`: skip link → `Nav` → `<main>` with the six sections in order. Nav links are in-page anchors (`#about`, `#projects`, …) scrolled through Lenis or native scroll with a nav offset; the nav hides on scroll down and reappears on scroll up.
+[`src/pages/index.astro`](src/pages/index.astro) renders, inside `BaseLayout`: skip link → `Nav` → `<main>` with the six sections in order. Nav links are in-page anchors (`#about`, `#projects`, …) scrolled through Lenis or native scroll with a nav offset; the nav stays pinned at the top (solid once the page scrolls).
 
 | Section   | Component                         | Notes                                                       |
 | --------- | --------------------------------- | ----------------------------------------------------------- |
@@ -270,6 +271,8 @@ Shared UI: `SectionTitle` (title + subtitle), `Button`/`RollText` (letter-roll m
 ## Content and URLs
 
 * [`site.ts`](src/content/site.ts): nav, hero, about, section labels, contact, a11y strings, SEO (title, description, OG image, JSON-LD inputs).
+* **Years of experience are computed, never typed.** `careerStart` in `site.ts` (Feb 2018, the first software job) feeds [`yearsOfExperience`](src/lib/experience.ts) at build time, and every "N+ years" (hero, About, stat card, SEO description, manifest) uses that value. The monthly scheduled rebuild keeps it current.
+* `/site.webmanifest` is generated by [`src/pages/site.webmanifest.ts`](src/pages/site.webmanifest.ts) from the same content and tokens, so it never drifts.
 * [`projects.ts`](src/content/projects.ts): 17 projects with image imports, metrics, awards, company and store links; `featuredProjects` and `otherProjects` order is asserted by tests.
 * [`experience.ts`](src/content/experience.ts), [`education.ts`](src/content/education.ts), [`skills.ts`](src/content/skills.ts); shapes in [`types.ts`](src/content/types.ts).
 * The résumé is served from [`public/resume.pdf`](public/resume.pdf) at `/resume.pdf`; replace the file to update it, keep the path.

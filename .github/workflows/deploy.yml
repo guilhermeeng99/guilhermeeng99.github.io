@@ -5,6 +5,11 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  # Monthly rebuild of master so build-time values (the years of experience in
+  # src/content/site.ts) stay current without a commit. It redeploys only: no
+  # version bump, tag or release.
+  schedule:
+    - cron: '17 6 1 * *'
   workflow_dispatch:
     inputs:
       update_snapshots:
@@ -132,7 +137,7 @@ jobs:
           if-no-files-found: ignore
 
   build:
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'schedule' }}
     needs: check
     runs-on: ubuntu-latest
     outputs:
@@ -149,6 +154,7 @@ jobs:
       # the Flutter pipeline: breaking -> major, feat -> minor, else patch.
       - name: Bump version
         id: bump
+        if: ${{ github.event_name == 'push' }}
         run: |
           set -e
           CURRENT=$(node -p "require('./package.json').version")

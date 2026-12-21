@@ -50,9 +50,9 @@ test.describe('page structure', () => {
 test.describe('navigation', () => {
   test('desktop nav links scroll to their sections', async ({ page, isMobile }) => {
     test.skip(isMobile, 'The inline links are hidden below 768px.');
+    await page.goto('/');
     for (const id of NAV_SECTIONS) {
-      // A fresh load each time: the nav hides while scrolling down, as designed.
-      await page.goto('/');
+      // No reload between clicks: the nav stays pinned, so every link is reachable mid-page.
       await page.locator(`#nav [data-target="${id}"]`).click();
       await expectScrolledTo(page, id);
     }
@@ -71,12 +71,21 @@ test.describe('navigation', () => {
     await expect(menu).toBeHidden();
     await expect(button).toBeFocused();
 
-    // Navigating last: scrolling down hides the nav (and its menu button), as designed.
+    // The nav stays pinned, so the menu button is still usable after navigating.
     await button.click();
     await menu.locator('[data-target="skills"]').click();
     await expect(menu).toBeHidden();
     await expect(button).toHaveAttribute('aria-expanded', 'false');
     await expectScrolledTo(page, 'skills');
+    await expect(button).toBeInViewport();
+  });
+
+  test('the nav stays pinned while scrolling down', async ({ page }) => {
+    await page.goto('/');
+    await page.mouse.wheel(0, 2400);
+    await page.waitForTimeout(600);
+    await expect(page.locator('#nav')).toBeInViewport();
+    await expect(page.locator('#nav')).toHaveClass(/is-scrolled/);
   });
 });
 

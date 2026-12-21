@@ -5,9 +5,6 @@ export type Scroller = (y: number) => void;
 type MenuOpenHook = (links: HTMLElement[]) => void;
 
 const SCROLLED_AT = 16;
-const HIDE_AFTER = 240;
-/** Ignore sub-pixel jitter (trackpads, Lenis easing tails) when reading scroll direction. */
-const DIRECTION_SLACK = 2;
 /** Small breathing room above a section's title when jumping to it. */
 const SECTION_GAP = 8;
 const SECTION_IDS = ['top', 'about', 'projects', 'experience', 'skills', 'contact'] as const;
@@ -51,21 +48,15 @@ function initAnchors(closeMenu: () => void): void {
   });
 }
 
-/** Solid after a little scroll; hides on the way down, returns on the way up. */
-function initScrollState(nav: HTMLElement, isMenuOpen: () => boolean): void {
-  let lastY = window.scrollY;
+/**
+ * Transparent over the hero, solid once the page scrolls. The nav stays pinned the whole time:
+ * the owner wants the sections one click away from anywhere on the page.
+ */
+function initScrollState(nav: HTMLElement): void {
   const onScroll = (): void => {
-    const y = window.scrollY;
-    nav.classList.toggle('is-scrolled', y > SCROLLED_AT);
-    const down = y > lastY + DIRECTION_SLACK;
-    const up = y < lastY - DIRECTION_SLACK;
-    if (down && y > HIDE_AFTER && !isMenuOpen()) nav.classList.add('is-hidden');
-    if (up || y < HIDE_AFTER) nav.classList.remove('is-hidden');
-    lastY = y;
+    nav.classList.toggle('is-scrolled', window.scrollY > SCROLLED_AT);
   };
   window.addEventListener('scroll', onScroll, { passive: true });
-  // A keyboard user tabbing into a hidden nav must be able to see where focus is.
-  nav.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
   onScroll();
 }
 
@@ -122,7 +113,7 @@ export function initNav(): void {
   const menu = document.getElementById('mobileMenu');
   if (!nav || !button || !menu) return;
   const mobileMenu = initMobileMenu(button, menu);
-  initScrollState(nav, mobileMenu.isOpen);
+  initScrollState(nav);
   initActiveLink();
   initAnchors(mobileMenu.close);
 }

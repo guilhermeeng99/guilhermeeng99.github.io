@@ -1,4 +1,5 @@
 import profilePhoto from '~/assets/images/profile.webp';
+import { yearsOfExperience } from '~/lib/experience';
 import type { SiteContent } from './types';
 
 const owner = 'Guilherme Passos';
@@ -9,6 +10,10 @@ const linkedinUrl = 'https://linkedin.com/in/guigapassos';
 /** Shared by the hero copy and the first stat (the i18n source linked them with @:app.total_downloads). */
 const totalDownloads = '12M+';
 const role = 'Senior Software Engineer';
+/** First software job (VX Case, Feb 2018). Every "N+ years" on the site derives from this. */
+const careerStart = { year: 2018, month: 2 } as const;
+/** Computed at build time; the monthly scheduled rebuild in CI keeps it current. */
+const yearsLabel = `${yearsOfExperience(careerStart, new Date())}+`;
 
 const navItems = [
   { id: 'about', label: 'About' },
@@ -22,7 +27,7 @@ export const site = {
   owner,
   seo: {
     title: `${owner} - ${role}`,
-    description: `${role} with 8+ years building Flutter, mobile, and full-stack products. Apps and games I've built have reached ${totalDownloads} downloads worldwide.`,
+    description: `${role} with ${yearsLabel} years building Flutter, mobile, and full-stack products. Apps and games I've built have reached ${totalDownloads} downloads worldwide.`,
     siteName: owner,
     locale: 'en_US',
     jobTitle: role,
@@ -50,7 +55,7 @@ export const site = {
   hero: {
     nameLines: ['Guilherme', 'Passos'],
     role: 'Senior Software Engineer',
-    description: `Senior Software Engineer with 8+ years building Flutter, mobile, and full-stack products. Apps and games I've built have reached ${totalDownloads} downloads worldwide.`,
+    description: `${role} with ${yearsLabel} years building Flutter, mobile, and full-stack products. Apps and games I've built have reached ${totalDownloads} downloads worldwide.`,
     explore: 'Explore Projects',
     contact: 'Get In Touch',
     photo: profilePhoto,
@@ -59,13 +64,13 @@ export const site = {
     title: 'About Me',
     subtitle: 'Building digital products that scale',
     bio: [
-      'Senior Software Engineer with 8+ years of software engineering experience, including more than seven years building mobile products as a co-founder at blu studios.',
+      `${role} with ${yearsLabel} years of software engineering experience, including more than seven years building mobile products as a co-founder at blu studios.`,
       "I build products end to end, from scalable architecture and implementation to launch and live operations. Products I've developed and maintained have reached 12M+ downloads worldwide, including titles with 5M+ downloads and Google Play recognition.",
       'My work spans Flutter and full-stack engineering, production performance, team leadership, and AI-enabled product experiences.',
     ],
     stats: [
       { value: totalDownloads, label: 'Downloads' },
-      { value: '8+', label: 'Years of Experience' },
+      { value: yearsLabel, label: 'Years of Experience' },
       { value: '20+', label: 'Products Shipped' },
       { value: '14', label: 'Max Team Size Co-led' },
     ],
