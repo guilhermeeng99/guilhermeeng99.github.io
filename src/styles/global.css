@@ -176,8 +176,13 @@ html.motion [data-rise],
 html.motion .chip:not(.others .chip),
 html.motion .tl-item,
 html.motion .others-cta,
-html.motion .col-head > * {
+html.motion .col-head > *,
+html.motion .nav-inner > * {
   opacity: 0;
+}
+/* The nav fades down in the hero timeline; starting hidden avoids a visible-then-hidden blink. */
+html.motion .nav-inner > * {
+  transform: translateY(-12px);
 }
 html.motion [data-rise] {
   transform: translateY(28px);

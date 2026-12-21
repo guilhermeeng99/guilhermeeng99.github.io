@@ -23,7 +23,7 @@ function photoTweens(tl: gsap.core.Timeline): void {
   ).from(required('img', photo), { scale: 1.25, duration: 1.8, ease: 'expo.out' }, 0.35);
 }
 
-/** Text, CTAs, socials and nav arrive in a staggered cascade after the name starts. */
+/** Text, CTAs and socials arrive in a staggered cascade after the name starts. */
 function textTweens(tl: gsap.core.Timeline): void {
   const role = required<HTMLElement>('[data-scramble-hero]');
   tl.from(
@@ -31,15 +31,30 @@ function textTweens(tl: gsap.core.Timeline): void {
     { opacity: 0, y: 14, duration: 0.8, onStart: () => scramble(role, 900) },
     0.65,
   )
-    .from('.hero-desc', { opacity: 0, y: 22, duration: 1 }, 0.8)
+    // The description is the LCP element, so it is painted from the first frame (no opacity
+    // pre-state) and only rises into place; fading it in would push LCP past the budget.
+    .from('.hero-desc', { y: 22, duration: 1 }, 0.8)
     .from('.hero-ctas .btn', { opacity: 0, y: 20, duration: 0.9, stagger: 0.08 }, 0.95)
     .from(
       '.hero-socials .icon-btn',
       { opacity: 0, y: 14, scale: 0.9, duration: 0.8, stagger: 0.06 },
       1.1,
     )
-    .from('.scroll-cue', { opacity: 0, duration: 0.8 }, 1.4)
-    .from('.nav-inner > *', { opacity: 0, y: -12, duration: 0.8, stagger: 0.08 }, 0.3);
+    .from('.scroll-cue', { opacity: 0, duration: 0.8 }, 1.4);
+}
+
+/**
+ * Nav items start hidden in CSS (html.motion pre-state in global.css) and tween to visible. A
+ * from() here made them blink: the nav was already painted at full opacity when the tween
+ * snapped it to 0. Explicit start values keep GSAP from reading the CSS transform matrix.
+ */
+function navTweens(tl: gsap.core.Timeline): void {
+  tl.fromTo(
+    '.nav-inner > *',
+    { opacity: 0, y: -12 },
+    { opacity: 1, y: 0, duration: 0.8, stagger: 0.08 },
+    0.3,
+  );
 }
 
 /**
@@ -58,4 +73,5 @@ export function initHero(): void {
   );
   photoTweens(tl);
   textTweens(tl);
+  navTweens(tl);
 }

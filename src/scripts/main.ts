@@ -10,7 +10,11 @@ initExpanders();
 // motion. If the chunk fails to load, drop the pre-states right away instead of waiting for the
 // 3s failsafe.
 const root = document.documentElement;
-if (root.classList.contains('motion')) {
+// The motion layer choreographs the home page around its hero. Pages without one (the 404) have
+// nothing to animate, so they drop the pre-states instead of failing on missing targets.
+const hasHero = document.querySelector('[data-hero]') !== null;
+if (!hasHero) root.classList.remove('motion');
+if (hasHero && root.classList.contains('motion')) {
   import('./motion/index')
     .then(({ startMotion }) => startMotion())
     .catch((error: unknown) => {
