@@ -11,6 +11,7 @@ import BaseLayout from '~/layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title={site.seo.title} description={site.seo.description}>
+  <a class="skip-link" href="#main">{site.a11y.skipToContent}</a>
   <Nav />
   <main id="main">
     <Hero />

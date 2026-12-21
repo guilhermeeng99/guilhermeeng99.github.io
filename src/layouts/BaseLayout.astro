@@ -77,9 +77,11 @@ const storageKey = THEME_STORAGE_KEY;
   </head>
   <body>
     {/* Toptal "Top 3% Talent" verification link. Kept in static HTML so Toptal's badge
-        validator (which reads page source) can find it. Copied verbatim from the Flutter
-        web/index.html. */}
+        validator (which reads page source) can find it. Copied from the Flutter web/index.html,
+        plus tabindex="-1": on a real HTML page it would otherwise be the first Tab stop, an
+        invisible link that leaves the site ahead of the skip link. */}
     <a id="toptal-verification"
+     tabindex="-1"
      href="https://toptal.com/GdJa4L/worlds-top-talent"
      style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">Top 3% Talent, Verified by Toptal</a>
     <slot />

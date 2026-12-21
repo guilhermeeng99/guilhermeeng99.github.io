@@ -106,6 +106,24 @@ svg {
   stroke: none;
 }
 
+/* Keyboard users can jump past the nav; it stays off-screen until focused. */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: var(--r-sm);
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 500;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
 /* shared flat card (stats, credentials, projects, skills, contact) */
 .card {
   background: var(--surface);
