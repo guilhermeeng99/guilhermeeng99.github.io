@@ -1,0 +1,199 @@
+---
+import { Picture } from 'astro:assets';
+import Button from '~/components/ui/Button.astro';
+import Chip from '~/components/ui/Chip.astro';
+import Expander from '~/components/ui/Expander.astro';
+import Icon from '~/components/ui/Icon.astro';
+import { site } from '~/content/site';
+import type { Project } from '~/content/types';
+
+interface Props {
+  project: Project;
+  /** Position in its list: drives the mobile order (columns flatten) and eager loading. */
+  index: number;
+  eager?: boolean;
+}
+
+const { project, index, eager = false } = Astro.props;
+const labels = site.projects;
+const contain = project.fit === 'contain';
+---
+
+<article class="card project" data-tilt style={`--o:${index}`}>
+  <div class:list={['media', { contain }]}>
+    <div class="media-zoom">
+      <Picture
+        src={project.image}
+        alt={project.imageAlt}
+        formats={['avif', 'webp']}
+        fallbackFormat="webp"
+        widths={[480, 800, 1200]}
+        sizes="(min-width: 1024px) 548px, 100vw"
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        style={project.focus ? `object-position:${project.focus}` : undefined}
+      />
+    </div>
+    {
+      project.company && (
+        <a class="tag mono" href={project.company.url} target="_blank" rel="noopener noreferrer">
+          {project.company.name}
+        </a>
+      )
+    }
+  </div>
+  <div class="pbody">
+    <div class="phead">
+      <h3>{project.name}</h3>
+      {
+        project.award && (
+          <a class="badge badge-award" href={project.award.url} target="_blank" rel="noopener noreferrer">
+            <Icon name="star" />
+            {project.award.label}
+          </a>
+        )
+      }
+      {project.metric && <span class="badge badge-metric">{`${project.metric} ${labels.downloads}`}</span>}
+    </div>
+    <p class="pdesc">{project.description}</p>
+    <ul class="chips">
+      {project.technologies.map((tech) => <Chip label={tech} />)}
+    </ul>
+    {
+      project.downloadLink && (
+        <div class="pactions">
+          <Button
+            href={project.downloadLink}
+            label={labels.viewOnStore}
+            variant="ghost"
+            size="sm"
+            icon="arrowUpRight"
+            external
+          />
+        </div>
+      )
+    }
+    <Expander id={`d-${project.id}`} label={labels.details}>
+      <p>{project.details}</p>
+    </Expander>
+  </div>
+</article>
+
+<style>
+  .project {
+    border-radius: var(--r-lg);
+    overflow: hidden;
+  }
+  /* Uniform frame across cards (approved mockup); per-project focus picks the crop. */
+  .media {
+    position: relative;
+    aspect-ratio: 2283 / 1353;
+    overflow: hidden;
+    background: var(--sunk);
+    border-bottom: 1px solid var(--line);
+  }
+  .media-zoom {
+    position: absolute;
+    inset: 0;
+    transition: transform 1s var(--ease-out);
+  }
+  .project:hover .media-zoom {
+    transform: scale(1.045);
+  }
+  .media :global(img) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .media.contain {
+    background: var(--contain-bg);
+  }
+  .media.contain :global(img) {
+    object-fit: contain;
+  }
+  .tag {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    padding: 5px 10px;
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    font-size: 11.5px;
+  }
+  .pbody {
+    padding: 24px 26px 6px;
+  }
+  .phead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+  }
+  h3 {
+    font: 600 24px/1.15 var(--font-display);
+    letter-spacing: -0.025em;
+    margin-right: 4px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: var(--r-sm);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .badge :global(.icon) {
+    width: 12px;
+    height: 12px;
+  }
+  .badge-award {
+    border: 1px solid var(--fg);
+    color: var(--fg);
+    transition:
+      background-color 0.3s,
+      color 0.3s;
+  }
+  .badge-award:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .badge-metric {
+    background: var(--fg);
+    color: var(--bg);
+    border: 1px solid var(--fg);
+  }
+  .pdesc {
+    margin-top: 12px;
+    color: var(--text-2);
+    font-size: 15.5px;
+    line-height: 1.65;
+  }
+  .pactions {
+    margin-top: 20px;
+  }
+  @media (max-width: 767px) {
+    /* Columns flatten on mobile; --o restores the content order. */
+    .project {
+      order: var(--o);
+    }
+  }
+  @media (max-width: 599px) {
+    .pbody {
+      padding: 20px 20px 4px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .project:hover .media-zoom {
+      transform: none;
+    }
+  }
+</style>

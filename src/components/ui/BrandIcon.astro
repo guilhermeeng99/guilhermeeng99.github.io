@@ -1,0 +1,22 @@
+---
+import githubSvg from '~/assets/icons/github.svg?raw';
+import linkedinSvg from '~/assets/icons/linkedin.svg?raw';
+
+interface Props {
+  name: 'github' | 'linkedin';
+}
+
+// Only the path is reused: the source files carry role="img" + <title>, but every use here is
+// decorative (the surrounding link has the accessible name).
+const SOURCES = { github: githubSvg, linkedin: linkedinSvg } as const;
+
+function pathOf(svg: string): string {
+  const d = svg.match(/\sd="([^"]+)"/)?.[1];
+  if (!d) throw new Error('Brand icon has no path');
+  return d;
+}
+
+const { name } = Astro.props;
+---
+
+<svg class="icon icon-fill" viewBox="0 0 24 24" aria-hidden="true"><path d={pathOf(SOURCES[name])} /></svg>

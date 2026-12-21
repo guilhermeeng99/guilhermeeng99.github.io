@@ -35,7 +35,6 @@ export const site = {
     scrollTo: (label) => `Scroll to ${label}`,
     projectImageAlt: (name) => `${name} app preview`,
     portraitAlt: (name) => `Portrait of ${name}`,
-    otherProjectsCount: (count) => `${count} projects`,
   },
   eyebrow: (index, label) => `${String(index + 1).padStart(2, '0')} / ${label}`,
   nav: { items: navItems, cta: 'Get In Touch' },

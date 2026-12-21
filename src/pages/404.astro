@@ -1,0 +1,50 @@
+---
+import Button from '~/components/ui/Button.astro';
+import Logo from '~/components/ui/Logo.astro';
+import { site } from '~/content/site';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+
+const { notFound } = site;
+---
+
+<BaseLayout title={notFound.title} description={site.seo.description}>
+  <main class="not-found wrap">
+    <a class="logo" href="/" aria-label={site.a11y.logoHome}><Logo /></a>
+    <p class="mono code">{notFound.code}</p>
+    <h1>{notFound.heading}</h1>
+    <p class="message">{notFound.message}</p>
+    <Button href="/" label={notFound.home} />
+  </main>
+</BaseLayout>
+
+<style>
+  .not-found {
+    min-height: 100svh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+    padding-block: 64px;
+  }
+  .logo {
+    color: var(--fg);
+    margin-bottom: 48px;
+  }
+  .code {
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 12px;
+  }
+  h1 {
+    margin-top: 18px;
+    font: 600 clamp(38px, 4.8vw, 64px) / 1.02 var(--font-display);
+    letter-spacing: -0.038em;
+  }
+  .message {
+    margin: 16px 0 36px;
+    max-width: 34em;
+    font-size: 17.5px;
+    color: var(--text-2);
+  }
+</style>

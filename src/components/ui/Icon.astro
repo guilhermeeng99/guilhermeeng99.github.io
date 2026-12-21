@@ -1,0 +1,12 @@
+---
+import { ICON_PATHS, type IconName } from './icons';
+
+interface Props {
+  name: IconName;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+---
+
+<svg class:list={['icon', className]} viewBox="0 0 24 24" aria-hidden="true" set:html={ICON_PATHS[name]} />

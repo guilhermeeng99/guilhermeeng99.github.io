@@ -1,0 +1,29 @@
+---
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<li class="chip">{label}</li>
+
+<style>
+  .chip {
+    padding: 5px 10px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text-2);
+    transition:
+      border-color 0.3s,
+      color 0.3s;
+  }
+  .chip:hover {
+    border-color: var(--line-strong);
+    color: var(--fg);
+  }
+</style>

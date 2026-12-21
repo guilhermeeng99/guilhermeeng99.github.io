@@ -103,7 +103,6 @@ export interface SiteContent {
     readonly scrollTo: (label: string) => string;
     readonly projectImageAlt: (name: string) => string;
     readonly portraitAlt: (name: string) => string;
-    readonly otherProjectsCount: (count: number) => string;
   };
   /** "01 / About": section eyebrows are numbered by their position in the nav. */
   readonly eyebrow: (index: number, label: string) => string;

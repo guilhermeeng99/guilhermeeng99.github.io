@@ -1,0 +1,56 @@
+---
+interface Props {
+  text: string;
+}
+
+// Letter roll: two stacked copies of the label, one char per span, built at build time so no JS
+// rewrites the DOM. Screen readers get the plain label; the visual copies are aria-hidden.
+const { text } = Astro.props;
+const chars = [...text].map((char) => (char === ' ' ? '\u00a0' : char));
+---
+
+<span class="roll-wrap">
+  <span class="roll" aria-hidden="true">
+    <span class="roll-line">{chars.map((c, i) => <span class="roll-c" style={`--i:${i}`}>{c}</span>)}</span>
+    <span class="roll-line roll-copy">{chars.map((c, i) => <span class="roll-c" style={`--i:${i}`}>{c}</span>)}</span>
+  </span>
+  <span class="sr-only">{text}</span>
+</span>
+
+<style>
+  .roll {
+    display: inline-block;
+    position: relative;
+    overflow: hidden;
+    /* Tall enough that descenders (the j in "Projects") are not clipped by the mask. */
+    line-height: 1.5;
+    vertical-align: middle;
+  }
+  .roll-line {
+    display: block;
+    white-space: pre;
+  }
+  .roll-copy {
+    position: absolute;
+    inset: 0;
+  }
+  .roll-c {
+    display: inline-block;
+    transition: transform 0.5s var(--ease-io);
+    transition-delay: calc(var(--i) * 14ms);
+  }
+  .roll-copy .roll-c {
+    transform: translateY(105%);
+  }
+  /* Hover devices with motion allowed only: touch and reduced motion keep a static label. */
+  @media (hover: hover) and (pointer: fine) {
+    :global(html.motion .rolls:hover) .roll-line:first-child .roll-c,
+    :global(html.motion .rolls:focus-visible) .roll-line:first-child .roll-c {
+      transform: translateY(-105%);
+    }
+    :global(html.motion .rolls:hover) .roll-copy .roll-c,
+    :global(html.motion .rolls:focus-visible) .roll-copy .roll-c {
+      transform: translateY(0);
+    }
+  }
+</style>

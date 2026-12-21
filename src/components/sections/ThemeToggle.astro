@@ -1,0 +1,39 @@
+---
+import Icon from '~/components/ui/Icon.astro';
+import { site } from '~/content/site';
+---
+
+{/* Both glyphs ship; CSS shows the one for the current theme, so there is no flash. */}
+<button class="theme-btn" id="themeBtn" type="button" aria-label={site.a11y.toggleTheme}>
+  <Icon name="moon" class="moon" />
+  <Icon name="sun" class="sun" />
+</button>
+
+<style>
+  .theme-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    color: var(--fg);
+    border: 1px solid transparent;
+    transition: border-color 0.3s;
+  }
+  .theme-btn:hover {
+    border-color: var(--line-strong);
+  }
+  .theme-btn :global(.sun) {
+    display: none;
+  }
+  :global([data-theme='dark']) .theme-btn :global(.sun) {
+    display: block;
+  }
+  :global([data-theme='dark']) .theme-btn :global(.moon) {
+    display: none;
+  }
+  /* The toggle needs JavaScript: without it, do not offer a control that does nothing. */
+  :global(html:not(.js)) .theme-btn {
+    display: none;
+  }
+</style>

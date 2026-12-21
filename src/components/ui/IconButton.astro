@@ -1,0 +1,36 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  href: string;
+  /** Accessible name: the icon inside is decorative. */
+  label: string;
+  external?: boolean;
+} & Omit<HTMLAttributes<'a'>, 'href'>;
+
+const { href, label, external = false, ...rest } = Astro.props;
+const externalAttrs = external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+---
+
+<a class="icon-btn" href={href} aria-label={label} {...externalAttrs} {...rest}><slot /></a>
+
+<style>
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    color: var(--fg);
+    transition:
+      background-color 0.3s,
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .icon-btn:hover {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+</style>

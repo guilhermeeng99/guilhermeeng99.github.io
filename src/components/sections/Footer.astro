@@ -1,0 +1,35 @@
+---
+import Logo from '~/components/ui/Logo.astro';
+import { site } from '~/content/site';
+---
+
+<footer class="footer">
+  <a class="logo" href="#top" data-target="top" aria-label={site.a11y.backToTop}><Logo class="footer-logo" /></a>
+  <span>{site.contact.footer}</span>
+</footer>
+
+<style>
+  .footer {
+    margin-top: clamp(80px, 10vw, 128px);
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .logo {
+    display: inline-flex;
+    color: var(--fg);
+  }
+  .logo :global(.footer-logo) {
+    width: 32px;
+  }
+  @media (max-width: 599px) {
+    .footer {
+      flex-direction: column;
+    }
+  }
+</style>

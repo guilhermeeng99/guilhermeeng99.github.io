@@ -1,0 +1,66 @@
+---
+import Icon from '~/components/ui/Icon.astro';
+import type { IconName } from '~/components/ui/icons';
+
+interface Props {
+  title: string;
+  icon: IconName;
+}
+
+// Column with its heading and a vertical track; .tl-fill is the line the motion layer scrubs.
+const { title, icon } = Astro.props;
+---
+
+<div>
+  <div class="col-head">
+    <span class="ic"><Icon name={icon} /></span>
+    <h3>{title}</h3>
+  </div>
+  <div class="timeline">
+    <span class="tl-track"></span>
+    <span class="tl-fill"></span>
+    <ol>
+      <slot />
+    </ol>
+  </div>
+</div>
+
+<style>
+  .col-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+  .ic {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+  }
+  h3 {
+    font: 600 22px/1.2 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .timeline {
+    position: relative;
+    padding-left: 36px;
+  }
+  .tl-track,
+  .tl-fill {
+    position: absolute;
+    left: 5px;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+  }
+  .tl-track {
+    background: var(--line);
+  }
+  .tl-fill {
+    background: var(--fg);
+    transform-origin: top;
+  }
+</style>
