@@ -155,16 +155,33 @@ const contain = project.fit === 'contain';
     width: 12px;
     height: 12px;
   }
+  /* Awards are the strongest proof on a card, so they get the gold accent (tokens.css). */
   .badge-award {
-    border: 1px solid var(--fg);
-    color: var(--fg);
+    background: var(--award-bg);
+    border: 1px solid var(--award-line);
+    color: var(--award-fg);
+    font-weight: 500;
     transition:
       background-color 0.3s,
+      border-color 0.3s,
       color 0.3s;
   }
+  /* The star is filled with gold (owner's call) so the award reads at a glance. */
+  .badge-award :global(.icon) {
+    fill: var(--award-star);
+    stroke: var(--award-star);
+    transition:
+      fill 0.3s,
+      stroke 0.3s;
+  }
   .badge-award:hover {
-    background: var(--fg);
-    color: var(--bg);
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--ink);
+  }
+  .badge-award:hover :global(.icon) {
+    fill: var(--gold-star-hover);
+    stroke: var(--gold-star-hover);
   }
   .badge-metric {
     background: var(--fg);
