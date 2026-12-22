@@ -10,6 +10,7 @@
     "includes": [
       "src/**",
       "tests/**",
+      "!!assistant",
       "public/**/*.js",
       "*.ts",
       "*.mjs",

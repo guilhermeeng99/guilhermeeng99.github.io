@@ -1,0 +1,67 @@
+name: Assistant service
+
+# Apart from deploy.yml on purpose: a problem here must never stop the site from being published.
+on:
+  push:
+    branches: [master]
+    paths: ['assistant/**', '.github/workflows/assistant.yml']
+  pull_request:
+    branches: [master]
+    paths: ['assistant/**', '.github/workflows/assistant.yml']
+  schedule:
+    # Mondays, 12:17 UTC. GitHub emails the owner when a scheduled run fails.
+    - cron: '17 12 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: assistant
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: assistant/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint and format
+        run: npm run lint
+
+      - name: Type check
+        run: npm run check
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Bundle
+        run: npx wrangler deploy --dry-run --env=""
+
+  health:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Ask one question, as the site does
+        run: node assistant/health.mjs
+
+      # GitHub turns schedules off after 60 days without activity in the repository.
+      - name: Keep this schedule on
+        if: always() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/assistant.yml/enable"

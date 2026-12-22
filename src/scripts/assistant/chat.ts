@@ -1,5 +1,6 @@
 import { readAnswer } from '~/lib/assistant-reply';
 import { guessLanguage } from '~/lib/guess-language';
+import { splitLinks, type TextPart } from '~/lib/split-links';
 import { queryAll } from '../dom';
 import { showFailure, showStatus } from './window';
 
@@ -53,6 +54,17 @@ function followKeyboard(dialog: HTMLDialogElement): void {
   sync();
 }
 
+/** An address in an answer becomes a link that opens apart, so the conversation is not lost. */
+function toNode({ text, href }: TextPart): Node | string {
+  if (!href) return text;
+  const link = document.createElement('a');
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = text;
+  return link;
+}
+
 function find<T extends Element>(scope: ParentNode, selector: string): T {
   const element = scope.querySelector<T>(selector);
   if (!element) throw new Error(`Chat markup is missing ${selector}`);
@@ -70,7 +82,7 @@ export function startChat(dialog: HTMLDialogElement): void {
   let isWaiting = false;
   let hasAsked = false;
 
-  // textContent, never HTML: neither the visitor nor the model can inject markup.
+  // Text nodes, never HTML: neither the visitor nor the model can inject markup.
   const say = (kind: 'user' | 'assistant' | 'pending', text: string): HTMLElement => {
     const bubble = document.createElement('p');
     bubble.className = `msg msg-${kind}`;
@@ -79,7 +91,7 @@ export function startChat(dialog: HTMLDialogElement): void {
     speaker.className = 'sr-only';
     speaker.lang = 'en';
     speaker.textContent = `${kind === 'user' ? visitor : brain} `;
-    bubble.append(speaker, text);
+    bubble.append(speaker, ...splitLinks(text).map(toNode));
     log.append(bubble);
     log.scrollTop = log.scrollHeight;
     return bubble;

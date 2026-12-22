@@ -1,0 +1,24 @@
+{
+  "name": "portfolio-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Answers the chat of Guilherme Passos' portfolio, on Cloudflare Workers AI.",
+  "engines": {
+    "node": ">=22.23"
+  },
+  "scripts": {
+    "dev": "wrangler dev --env dev --port 8787",
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "deploy": "npm run lint && npm run check && npm run test && wrangler deploy --env=\"\""
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

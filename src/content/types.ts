@@ -181,10 +181,10 @@ export interface SeoContent {
   readonly image: SeoImage;
 }
 
-/** Shape of src/content/site.ts: every UI string outside the list-like content modules. */
 /** Checking until the service answers for the first time. */
 export type AssistantStatus = 'checking' | 'online' | 'offline';
 
+/** Shape of src/content/site.ts: every UI string outside the list-like content modules. */
 export interface SiteContent {
   readonly owner: string;
   readonly seo: SeoContent;
@@ -282,6 +282,8 @@ export interface SiteContent {
     readonly notice: string;
     readonly failure: string;
     readonly failureAction: string;
+    /** Never shown. Facts already on the site, said plainly because the model misread them. */
+    readonly notes: readonly string[];
   };
   readonly notFound: {
     readonly title: string;
