@@ -224,16 +224,6 @@ html.motion .media:not(.contain) img {
   height: 108%;
 }
 
-/* Lenis smooth scroll */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  /* biome-ignore lint/complexity/noImportantStyles: Lenis drives scrolling; native smooth scroll would fight it */
-  scroll-behavior: auto !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

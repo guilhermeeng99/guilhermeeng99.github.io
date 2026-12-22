@@ -9,7 +9,7 @@ initNav();
 initExpanders();
 initStrip();
 
-// The motion layer (GSAP, Lenis) is a separate chunk, fetched only when the head script allowed
+// The motion layer (GSAP) is a separate chunk, fetched only when the head script allowed
 // motion: the page passes `animated` to BaseLayout and reduced motion is off. If the chunk fails to
 // load, drop the pre-states right away instead of waiting for the 3s failsafe.
 const root = document.documentElement;

@@ -39,8 +39,6 @@ function keepWheelInside(dialog: HTMLDialogElement): void {
   const onWheel = (event: WheelEvent): void => {
     const target = event.target as Element;
     if (target === dialog) return;
-    // Lenis listens on the window and would scroll the page.
-    event.stopPropagation();
     const area = target.closest('[data-scrolls]');
     if (!area || area.scrollHeight <= area.clientHeight) event.preventDefault();
   };

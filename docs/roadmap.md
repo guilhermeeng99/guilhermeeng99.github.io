@@ -34,6 +34,7 @@ Living document for active and planned work on the portfolio. Updated as scope s
 
 ## Done (recent, newest first)
 
+* **2026-12-22**: Native scroll on the home page. Lenis removed, so every page scrolls the way the visitor's device does.
 * **2026-12-22**: Project pages. The home cards became a quick showcase and each project got its own page, with previous / next and a "More projects" strip. New device banners for ten projects. See [spec 0011](specs/0011-project-pages.md).
 * **2026-12-22**: Recognition page. Awards told in detail at `/recognition/`, images in the section, verifications back in About, photos in Recommendations. See [spec 0010](specs/0010-recognition-page.md).
 * **2026-12-22**: Recognition (Google Play awards and platform verifications), Recommendations and Articles sections, Skills regrouped, Breathbar added. See [spec 0009](specs/0009-social-proof.md).
