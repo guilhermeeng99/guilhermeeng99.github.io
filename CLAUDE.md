@@ -23,7 +23,8 @@ src/
 │   ├── ui/         # Button, RollText, IconButton, Icon, BrandIcon, Logo, SectionTitle, Chip, StatCard, CredentialBadge, CredentialList, AwardImage
 │   └── sections/   # Nav (+MobileMenu, ThemeToggle), Hero, About, Projects (+ProjectGrid, ProjectCard), ProjectDetail (+ProjectPager, ProjectProof, MoreProjects), Recognition, AwardDetail, Resume (+Timeline, TimelineItem), Recommendations, Skills (+SkillCard), Articles, Contact (+ContactCard, Footer)
 ├── styles/         # tokens.css (only place for raw colors), global.css (base, utilities, motion pre-states)
-├── scripts/        # main.ts entry: theme.ts, nav.ts, expanders.ts, strip.ts, dom.ts
+├── scripts/        # main.ts entry: theme.ts, nav.ts, expanders.ts, strip.ts, dom.ts, assistant.ts
+│   ├── assistant/  # Lazy chunk: the chat, loaded on its first open. Off until its service exists (docs/specs/0012)
 │   └── motion/     # Lazy chunk: index.ts + shared.ts (default ease, `required()` lookup), hero, lenis, reveals, scramble, counters, projects, timeline, pointer
 ├── lib/            # Pure, unit-tested helpers: count.ts, theme.ts, experience.ts, columns.ts, project-path.ts, others-after.ts, content-rules.ts
 └── assets/         # images/ (profile, projects/*.webp), fonts/*.woff2, icons/*.svg
@@ -225,7 +226,7 @@ See [`docs/specs/README.md`](docs/specs/README.md) for the canonical template an
 
 ## Theme
 
-Two inputs drive every color: **Gelo** `#EFF1EE` (`--paper`) and **Preto quente** `#161412` (`--ink`). No gradients, glows or blurred glass. Color comes from the project images plus **one accent: champagne gold** (`--gold` fill, `--gold-deep` / `--gold-bright` text, `--gold-star` for the filled award star), reserved for real awards (the badge on project cards and the star beside each award in Recognition and on its page) so recognition stands out. An article about a project is a plain link, never a gold badge. Don't use gold anywhere else. The one exception to the palette is the platforms' own brand colors (`--brand-*`), used only for the logo discs in `CredentialBadge` (owner decision).
+Two inputs drive every color: **Gelo** `#EFF1EE` (`--paper`) and **Preto quente** `#161412` (`--ink`). No gradients, glows or blurred glass. Color comes from the project images plus **one accent: champagne gold** (`--gold` fill, `--gold-deep` / `--gold-bright` text, `--gold-star` for the filled award star), reserved for real awards (the badge on project cards and the star beside each award in Recognition and on its page) so recognition stands out. An article about a project is a plain link, never a gold badge. Don't use gold anywhere else. Two exceptions to the palette (owner decisions): the platforms' own brand colors (`--brand-*`), used only for the logo discs in `CredentialBadge`, and the green dot beside "Brain online" in the chat (`--online`).
 
 * **Light is the default** and is rendered server-side (`data-theme="light"`). First visit is always light; `prefers-color-scheme` is deliberately ignored (owner decision).
 * **Dark** is the inverted pair (paper on ink), available through `ThemeToggle`, persisted in `localStorage` and applied by the head script before paint (no flash). `meta[name=theme-color]` follows the theme.

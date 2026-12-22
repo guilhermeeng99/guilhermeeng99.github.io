@@ -91,6 +91,8 @@ export type ProjectLinkKind =
   | 'googlePlay'
   | 'appStore'
   | 'website'
+  /** The game itself, playable in the browser on a games portal. */
+  | 'webGame'
   | 'github'
   | 'apk'
   /** Third-party download estimates, for games that left the stores or never published numbers. */
@@ -180,6 +182,9 @@ export interface SeoContent {
 }
 
 /** Shape of src/content/site.ts: every UI string outside the list-like content modules. */
+/** Checking until the service answers for the first time. */
+export type AssistantStatus = 'checking' | 'online' | 'offline';
+
 export interface SiteContent {
   readonly owner: string;
   readonly seo: SeoContent;
@@ -254,6 +259,29 @@ export interface SiteContent {
     readonly subtitle: string;
     readonly channels: readonly ContactChannel[];
     readonly footer: string;
+  };
+  /** Chat about the portfolio, answered by a separate service (docs/specs/0012). */
+  readonly assistant: {
+    /** Address of the service. Null removes the chat from the whole site. */
+    readonly endpoint: string | null;
+    readonly open: string;
+    readonly close: string;
+    readonly title: string;
+    /** Shown beside the dot at the top of the window. */
+    readonly status: Readonly<Record<AssistantStatus, string>>;
+    /** Who is speaking, read by screen readers before each message. */
+    readonly speakers: { readonly visitor: string; readonly brain: string };
+    readonly greeting: string;
+    readonly suggestionsLabel: string;
+    readonly suggestions: readonly string[];
+    readonly conversation: string;
+    readonly inputLabel: string;
+    readonly placeholder: string;
+    readonly send: string;
+    readonly thinking: string;
+    readonly notice: string;
+    readonly failure: string;
+    readonly failureAction: string;
   };
   readonly notFound: {
     readonly title: string;

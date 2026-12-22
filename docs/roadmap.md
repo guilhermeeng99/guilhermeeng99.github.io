@@ -12,7 +12,7 @@ Living document for active and planned work on the portfolio. Updated as scope s
 
 ## Now (in flight)
 
-Nothing in flight.
+* **Portfolio assistant**: a chat that answers visitors' questions about the portfolio, on Cloudflare's free plan. See [spec 0012](specs/0012-portfolio-assistant.md).
 
 ---
 

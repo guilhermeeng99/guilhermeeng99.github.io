@@ -201,7 +201,7 @@ test.describe('project pages', () => {
     await page.goto('/');
     const rabit = card(page, 'Rabit');
     await rabit.scrollIntoViewIfNeeded();
-    for (const part of ['.media', '.tag', '.badge-award', '.pdesc', '.chips']) {
+    for (const part of ['.media', '.badge-award', '.pdesc', '.chips']) {
       const hit = await rabit.locator(part).evaluate((el) => {
         el.scrollIntoView({ block: 'center', behavior: 'instant' });
         const { left, top, width, height } = el.getBoundingClientRect();
@@ -351,6 +351,20 @@ test.describe('navigation', () => {
       await page.locator(`#nav [data-target="${id}"]`).click();
       await expectScrolledTo(page, id);
     }
+  });
+
+  test('a jump clicked before the motion layer starts still arrives', async ({ page }) => {
+    // Hold the motion chunk until the click, so it always starts in the middle of the scroll.
+    const { promise: clicked, resolve: release } = Promise.withResolvers<void>();
+    await page.route(/\/motion\.[^/]*\.js$/, async (route) => {
+      await clicked;
+      await route.continue();
+    });
+    await page.goto('/');
+    await page.locator('.hero a[data-target="contact"]').first().dispatchEvent('click');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    release();
+    await expectScrolledTo(page, 'contact');
   });
 
   test('mobile menu opens, navigates and closes on Escape', async ({ page, isMobile }) => {

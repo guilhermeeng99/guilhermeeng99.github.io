@@ -97,6 +97,7 @@ export const site = {
       googlePlay: 'Google Play',
       appStore: 'App Store',
       website: 'Visit website',
+      webGame: 'Play in browser',
       github: 'Source code',
       apk: 'Download APK',
       appMagic: 'Stats on AppMagic',
@@ -193,6 +194,35 @@ export const site = {
       },
     ],
     footer: `© 2026 ${owner}`,
+  },
+  assistant: {
+    // Off until the service is released. PUBLIC_ASSISTANT_URL turns it on locally and in tests.
+    endpoint: import.meta.env.PUBLIC_ASSISTANT_URL ?? null,
+    open: 'Ask the portfolio brain',
+    close: 'Close chat',
+    title: 'Ask the brain',
+    status: {
+      checking: 'Waking up...',
+      online: 'Brain online',
+      offline: 'Brain offline',
+    },
+    speakers: { visitor: 'You:', brain: 'Brain:' },
+    greeting:
+      "Hi! I'm the brain of this portfolio, an AI that keeps track of Guilherme's projects, experience and skills. Go ahead, pick my brain.",
+    suggestionsLabel: 'Suggested questions',
+    suggestions: [
+      'What has Guilherme built with Flutter?',
+      'Which projects won awards?',
+      'What is his experience leading teams?',
+    ],
+    conversation: 'Conversation',
+    inputLabel: 'Your question',
+    placeholder: 'Ask me anything about his work',
+    send: 'Send question',
+    thinking: 'Thinking...',
+    notice: 'AI answers can be wrong. Questions are processed by Cloudflare.',
+    failure: "I'm offline right now. You can email Guilherme instead.",
+    failureAction: 'Send an email',
   },
   notFound: {
     title: `Page not found | ${owner}`,

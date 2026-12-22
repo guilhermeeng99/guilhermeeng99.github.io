@@ -3,7 +3,8 @@
    Light theme = ink on paper; dark theme = paper on ink (inverted). Every neutral is a
    color-mix() step between --fg and --bg so the pair stays coherent. No gradients or glows; the
    project images carry the color, and gold is the single accent, reserved for awards. The only
-   other colors are the platforms' own, inside the logo discs of CredentialBadge. */
+   other colors are the chat's online dot and the platforms' own, inside the logo discs of
+   CredentialBadge. */
 :root {
   --paper: #eff1ee;
   --ink: #161412;
@@ -38,6 +39,10 @@
   --gold-bright: #efe0b6;
   --gold-star: #b38b2f;
 
+  /* the dot beside "Brain online" in the chat, used nowhere else */
+  --online-light: #2f8f5b;
+  --online-dark: #5fcb91;
+
   /* third-party brand colors, only for the logo discs in CredentialBadge */
   --brand-toptal: #183a9e;
   --brand-remotely: #14151f;
@@ -60,6 +65,7 @@
   --award-fg: var(--gold-deep);
   --award-line: var(--gold-line);
   --award-star: var(--gold-star);
+  --online: var(--online-light);
   color-scheme: light;
 }
 
@@ -75,6 +81,7 @@
   --award-fg: var(--gold-bright);
   --award-line: color-mix(in oklab, var(--gold) 55%, var(--surface));
   --award-star: var(--gold);
+  --online: var(--online-dark);
   color-scheme: dark;
 }
 

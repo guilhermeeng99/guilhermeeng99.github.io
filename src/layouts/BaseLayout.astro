@@ -1,5 +1,6 @@
 ---
 import { Font } from 'astro:assets';
+import Assistant from '~/components/sections/Assistant.astro';
 import { experience } from '~/content/experience';
 import { channel, site } from '~/content/site';
 import { readTokenColor, THEME_STORAGE_KEY } from '~/lib/theme';
@@ -153,6 +154,7 @@ const personJsonLd = JSON.stringify(person).replace(/</g, '\\u003c');
      href="https://toptal.com/GdJa4L/worlds-top-talent"
      style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">Top 3% Talent, Verified by Toptal</a>
     <slot />
+    {!noindex && <Assistant />}
     {/* Behavior (theme, nav, expanders) and, when allowed, the lazily imported motion layer.
         Astro bundles this as a deferred module, so it never blocks the first paint. */}
     <script>

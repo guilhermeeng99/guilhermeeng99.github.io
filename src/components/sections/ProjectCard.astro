@@ -31,7 +31,6 @@ const contain = project.fit === 'contain';
         style={project.focus ? `object-position:${project.focus}` : undefined}
       />
     </div>
-    {project.company && <span class="tag mono">{project.company.name}</span>}
   </div>
   <div class="pbody">
     <div class="phead">
@@ -101,20 +100,6 @@ const contain = project.fit === 'contain';
   }
   .media.contain :global(img) {
     object-fit: contain;
-  }
-  .tag {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    z-index: 2;
-    /* It sits above the stretched title link; clicks must fall through to it. */
-    pointer-events: none;
-    padding: 5px 10px;
-    border-radius: var(--r-sm);
-    background: var(--bg);
-    color: var(--fg);
-    border: 1px solid var(--line);
-    font-size: 11.5px;
   }
   .pbody {
     padding: 24px 26px 26px;
