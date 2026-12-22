@@ -63,7 +63,7 @@ const descriptionRest = hero.description.slice(hero.role.length);
   {
     about && (
       <a class="scroll-cue" href={`#${about.id}`} data-target={about.id} aria-label={a11y.scrollTo(about.label)}>
-        <Icon name="arrowDown" />
+        <Icon name="chevronsDown" />
       </a>
     )
   }
@@ -138,23 +138,27 @@ const descriptionRest = hero.description.slice(hero.role.length);
     height: 44px;
     display: grid;
     place-items: center;
-    color: var(--muted);
-    border-radius: 999px;
-    transition: color 0.3s;
-  }
-  .scroll-cue:hover {
     color: var(--fg);
   }
   .scroll-cue :global(.icon) {
-    animation: bob 2.2s var(--ease-io) infinite;
+    width: 30px;
+    height: 30px;
   }
-  @keyframes bob {
+  /* The chevrons stay put and light up from top to bottom, so the cue points down without moving. */
+  .scroll-cue :global(.icon path) {
+    animation: cue 2s ease-in-out infinite;
+  }
+  /* 0.25s behind the first one, written as a negative delay so it never waits at full opacity. */
+  .scroll-cue :global(.icon path + path) {
+    animation-delay: -1.75s;
+  }
+  @keyframes cue {
     0%,
     100% {
-      transform: translateY(-4px);
+      opacity: 0.2;
     }
-    50% {
-      transform: translateY(5px);
+    45% {
+      opacity: 1;
     }
   }
   @media (max-width: 1023px) {
