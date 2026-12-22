@@ -452,6 +452,20 @@ test.describe('full motion', () => {
   });
 });
 
+test('the wheel scrolls every page the native way', async ({ page }) => {
+  for (const path of ['/', '/recognition/', '/projects/rabit/']) {
+    await page.goto(path);
+    if (path === '/') await page.waitForFunction(() => window.__motionReady);
+    // A script that takes over the scroll has to cancel the wheel first.
+    const isNative = await page.evaluate(() =>
+      document.body.dispatchEvent(
+        new WheelEvent('wheel', { deltaY: 400, bubbles: true, cancelable: true }),
+      ),
+    );
+    expect(isNative, path).toBe(true);
+  }
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 

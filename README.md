@@ -25,7 +25,7 @@ A static site (one main page plus `/recognition/` and a page per project), fully
 | Framework       | Astro 7, static output                                               |
 | Language        | TypeScript (strictest)                                               |
 | Styling         | Plain CSS custom properties, scoped component styles                 |
-| Motion          | GSAP (ScrollTrigger, SplitText) and Lenis, loaded on demand          |
+| Motion          | GSAP (ScrollTrigger, SplitText), loaded on demand                    |
 | Content         | Typed TypeScript modules in [`src/content/`](src/content/)           |
 | Images & fonts  | `astro:assets` (AVIF + WebP), self-hosted woff2 via the Astro Fonts API |
 | SEO             | Open Graph, Twitter card, JSON-LD `Person`, sitemap, `robots.txt`    |
@@ -98,7 +98,7 @@ A manual run with `update_snapshots=true` regenerates the Linux visual baselines
 
 * **Palette**: two colors drive everything, Gelo `#EFF1EE` (off-white) and Preto quente `#161412` (warm near-black). Neutrals are mixed from that pair. There are no gradients. Color comes from the project images plus one accent, champagne gold, reserved for awards. The site always opens in the light theme; dark is the inverted pair, one toggle away, and remembered.
 * **Type**: Space Grotesk for display, Inter for body, JetBrains Mono for labels.
-* **Motion**: masked title reveals, count-up stats, decoding mono labels, image curtains with parallax, a scroll-drawn timeline, letter-roll hovers, magnetic buttons, card tilt, and smooth scroll. Pointer effects only run on devices with a fine pointer.
+* **Motion**: masked title reveals, count-up stats, decoding mono labels, image curtains with parallax, a scroll-drawn timeline, letter-roll hovers, magnetic buttons, and card tilt. Scrolling is always the browser's own. Pointer effects only run on devices with a fine pointer.
 * **Accessibility**: with reduced motion turned on, nothing animates and the motion code is never downloaded. If the motion layer fails or is slow, a failsafe shows everything within 3 seconds. "Other Projects" stays reachable without JavaScript, contrast meets WCAG AA in both themes, and the menu supports keyboard and Escape.
 
 ## Conventions and specs

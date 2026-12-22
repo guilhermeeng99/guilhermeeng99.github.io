@@ -1,8 +1,6 @@
 import type { NavSectionId, SectionId } from '~/content/types';
 import { prefersReducedMotion, queryAll } from './dom';
 
-/** Scrolls the page to a y offset. The motion layer swaps in Lenis when it runs. */
-export type Scroller = (y: number) => void;
 type MenuOpenHook = (links: HTMLElement[]) => void;
 
 const SCROLLED_AT = 16;
@@ -23,14 +21,9 @@ const ACTIVE_LINK: Readonly<Record<'top' | SectionId, 'top' | NavSectionId>> = {
   contact: 'contact',
 };
 
-let scroller: Scroller | null = null;
 let onMenuOpen: MenuOpenHook | null = null;
 /** The jump in progress, until the visitor scrolls or clicks something else. */
 let jump: { id: string; startedAt: number } | null = null;
-
-export function registerScroller(fn: Scroller): void {
-  scroller = fn;
-}
 
 export function registerMenuOpenHook(fn: MenuOpenHook): void {
   onMenuOpen = fn;
@@ -46,9 +39,8 @@ function targetY(id: string, el: HTMLElement): number {
 function goTo(id: string): void {
   const el = document.getElementById(id);
   if (!el) return;
-  const y = targetY(id, el);
-  if (scroller) scroller(y);
-  else window.scrollTo({ top: y, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
+  window.scrollTo({ top: targetY(id, el), behavior });
 }
 
 /**

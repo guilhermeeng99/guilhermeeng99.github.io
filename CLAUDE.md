@@ -25,7 +25,7 @@ src/
 ├── styles/         # tokens.css (only place for raw colors), global.css (base, utilities, motion pre-states)
 ├── scripts/        # main.ts entry: theme.ts, nav.ts, expanders.ts, strip.ts, dom.ts, assistant.ts
 │   ├── assistant/  # Lazy chunk: the chat, loaded on its first open. Off until its service exists (docs/specs/0012)
-│   └── motion/     # Lazy chunk: index.ts + shared.ts (default ease, `required()` lookup), hero, lenis, reveals, scramble, counters, projects, timeline, pointer
+│   └── motion/     # Lazy chunk: index.ts + shared.ts (default ease, `required()` lookup), hero, reveals, scramble, counters, projects, timeline, pointer
 ├── lib/            # Pure, unit-tested helpers: count.ts, theme.ts, experience.ts, columns.ts, project-path.ts, others-after.ts, content-rules.ts
 └── assets/         # images/ (profile, projects/*.webp), fonts/*.woff2, icons/*.svg
 public/             # resume.pdf, favicons, robots.txt, og.png, flutter_service_worker.js (kill-switch)
@@ -85,7 +85,7 @@ Config lives at the root: [`astro.config.mjs`](astro.config.mjs) (site URL, Font
 | **Framework**      | Astro 7 (static output), Node ≥22.23 ([`.nvmrc`](.nvmrc) = 24), npm with committed lockfile |
 | **Language**       | TypeScript 6 (strictest; pinned because `astro check` does not accept TS 7 yet)     |
 | **Styling**        | Plain CSS custom properties, scoped `<style>` per component, `color-mix(in oklab)` neutrals |
-| **Motion**         | GSAP 3 (ScrollTrigger, SplitText from npm) + Lenis smooth scroll, lazy-loaded       |
+| **Motion**         | GSAP 3 (ScrollTrigger, SplitText from npm), lazy-loaded; scrolling stays native     |
 | **Content**        | Typed TS modules in [`src/content/`](src/content/). No CMS, no i18n library (English only) |
 | **Images**         | `astro:assets` `<Picture>` (avif + webp, responsive widths)                         |
 | **Fonts**          | Self-hosted Latin-subset woff2 via the Astro Fonts API local provider (metric-matched fallbacks): Space Grotesk (display), Inter (body), JetBrains Mono (labels) |
@@ -208,12 +208,13 @@ See [`docs/specs/README.md`](docs/specs/README.md) for the canonical template an
 
 ### Motion safety rules
 
-* **Gate**: motion runs only under `html.motion`, set by the head script when JS runs and `prefers-reduced-motion` is not `reduce`. Reduced-motion visitors never download GSAP or Lenis.
+* **Gate**: motion runs only under `html.motion`, set by the head script when JS runs and `prefers-reduced-motion` is not `reduce`. Reduced-motion visitors never download GSAP.
 * **Failsafe**: the head script removes `.motion` after 3s unless `window.__motionReady` is set; `motion/index.ts` clears every prop and removes `.motion` on any error.
+* **Native scroll everywhere** (owner decision): no library may take over the wheel or trackpad. Animations may follow the scroll position, never change it.
 * **CSS pre-states**: hidden/offset start states are CSS rules under `html.motion` in `global.css`, not `gsap.set`, so nothing flashes. New animated selectors must be added to the `ANIMATED` list in [`src/scripts/motion/index.ts`](src/scripts/motion/index.ts).
-* **Coarse pointers**: tilt, magnetic pull, letter roll and Lenis only run under `(hover: hover) and (pointer: fine)`. Touch gets reveals and counters.
+* **Coarse pointers**: tilt, magnetic pull and letter roll only run under `(hover: hover) and (pointer: fine)`. Touch gets reveals and counters.
 * **Never hide content without a fallback**: no-JS and reduced motion must show everything. "Other Projects" renders open in HTML and collapses only under `html.js`.
-* Call `ScrollTrigger.refresh()` after anything that changes layout (Lenis init, image load, expander toggle).
+* Call `ScrollTrigger.refresh()` after anything that changes layout (image load, expander toggle).
 
 ### User-Facing Copy
 
@@ -251,7 +252,7 @@ Space Grotesk and Inter are preloaded; JetBrains Mono is not.
 
 ## Page structure
 
-[`src/pages/index.astro`](src/pages/index.astro) renders, inside `BaseLayout`: skip link → `Nav` → `<main>` with the nine sections in order (Hero included). Recognition, Recommendations and Articles have no nav link; `ACTIVE_LINK` in `nav.ts` lights up the link of the section before them. Nav links are in-page anchors (`#about`, `#projects`, …) scrolled through Lenis or native scroll with a small fixed gap (`SECTION_GAP` in `nav.ts`, not the nav height; none for Contact); the nav stays pinned at the top (solid once the page scrolls).
+[`src/pages/index.astro`](src/pages/index.astro) renders, inside `BaseLayout`: skip link → `Nav` → `<main>` with the nine sections in order (Hero included). Recognition, Recommendations and Articles have no nav link; `ACTIVE_LINK` in `nav.ts` lights up the link of the section before them. Nav links are in-page anchors (`#about`, `#projects`, …) scrolled with the browser's own smooth scroll and a small fixed gap (`SECTION_GAP` in `nav.ts`, not the nav height; none for Contact); the nav stays pinned at the top (solid once the page scrolls).
 
 | Section   | Component                         | Notes                                                       |
 | --------- | --------------------------------- | ----------------------------------------------------------- |

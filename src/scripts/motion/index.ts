@@ -4,7 +4,6 @@ import { SplitText } from 'gsap/SplitText';
 import { resumeJump } from '../nav';
 import { initCounters, restoreCounters } from './counters';
 import { initHero } from './hero';
-import { initLenis } from './lenis';
 import { initPointer } from './pointer';
 import { initProjects } from './projects';
 import { initChips, initMenuReveal, initRise, initSplitTitles } from './reveals';
@@ -36,7 +35,6 @@ function fontsSettled(): Promise<unknown> {
 function runModules(): void {
   // Hero first: it holds the LCP element, so its timeline should start as early as possible.
   initHero();
-  initLenis();
   initScramble();
   initSplitTitles();
   initRise();
@@ -71,7 +69,7 @@ function revealEverything(error: unknown): void {
 
 /**
  * Starts the motion layer. Only imported when html has .motion (JS on, reduced motion off), so
- * reduced-motion visitors never download GSAP or Lenis.
+ * reduced-motion visitors never download GSAP.
  */
 export async function startMotion(): Promise<void> {
   gsap.registerPlugin(ScrollTrigger, SplitText);
