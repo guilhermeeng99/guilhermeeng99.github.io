@@ -280,7 +280,8 @@ Shared UI: `SectionTitle` (title + subtitle, optional `action` slot beside the t
 * [`experience.ts`](src/content/experience.ts), [`education.ts`](src/content/education.ts), [`skills.ts`](src/content/skills.ts); shapes in [`types.ts`](src/content/types.ts).
 * [`articles.ts`](src/content/articles.ts): LinkedIn articles. `projectId` also shows the article on that project's page, so the link is written once.
 * [`recommendations.ts`](src/content/recommendations.ts): quotes are exact, continuous excerpts of the published text. Never reword them, and only publish a person's quote once the owner confirms they agreed.
-* The résumé is served from [`public/resume.pdf`](public/resume.pdf) at `/resume.pdf`; replace the file to update it, keep the path.
+* The résumé is served from [`public/resume.pdf`](public/resume.pdf) at `/resume.pdf`; replace the file to update it, keep the path. It is a copy of the owner's current CV, whose original is kept outside this repo.
+* **Career facts are kept in step with the owner's own records**, which live outside this repo and win when they disagree. When a role, date, metric, award or the résumé changes here, tell the owner so the records are updated too. This repo is public: never add private data or name a client who has not agreed to it.
 * **Never create top-level pages or folders named `harvest`, `mia`, `parrot`, `breathbar`, `Toolzy` or `Investanco`**: separate project repos publish their own Pages sites at those paths.
 * `public/flutter_service_worker.js` is a kill-switch for visitors still holding the old Flutter service worker. Keep it until the end of 2027.
 
