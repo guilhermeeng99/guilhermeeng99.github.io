@@ -1,0 +1,81 @@
+---
+import Button from '~/components/ui/Button.astro';
+import SectionTitle from '~/components/ui/SectionTitle.astro';
+import { recommendations } from '~/content/recommendations';
+import { site } from '~/content/site';
+
+const labels = site.recommendations;
+---
+
+<section class="section" id="recommendations" aria-labelledby="recommendations-title">
+  <div class="wrap">
+    <SectionTitle id="recommendations" title={labels.title} subtitle={labels.subtitle} />
+    <div class="quotes">
+      {
+        recommendations.map(({ name, role, relationship, quote }) => (
+          <figure class="card quote" data-rise>
+            <blockquote>
+              <p>{`“${quote}”`}</p>
+            </blockquote>
+            <figcaption>
+              <span class="quote-name">{name}</span>
+              <span class="quote-role">{`${role} · ${relationship}`}</span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+    <div class="quotes-cta" data-rise>
+      <Button href={labels.url} label={labels.readAll} variant="ghost" icon="arrowUpRight" external />
+    </div>
+  </div>
+</section>
+
+<style>
+  .quotes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .quote {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 28px;
+  }
+  blockquote {
+    margin: 0;
+    font: 500 19px/1.5 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  .quote-name,
+  .quote-role {
+    display: block;
+  }
+  .quote-name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .quote-role {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .quotes-cta {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+  }
+  @media (max-width: 767px) {
+    .quotes {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .quote {
+      padding: 22px;
+    }
+    blockquote {
+      font-size: 17.5px;
+    }
+  }
+</style>

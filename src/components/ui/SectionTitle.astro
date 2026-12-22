@@ -8,11 +8,21 @@ interface Props {
   subtitle: string;
 }
 
+// The optional "action" slot holds a control shown right beside the title.
 const { id, title, subtitle } = Astro.props;
 ---
 
 <header class="stitle">
-  <h2 id={`${id}-title`} data-split>{title}</h2>
+  <div class="stitle-row">
+    <h2 id={`${id}-title`} data-split>{title}</h2>
+    {
+      Astro.slots.has('action') && (
+        <div class="stitle-action">
+          <slot name="action" />
+        </div>
+      )
+    }
+  </div>
   <p data-rise>{subtitle}</p>
 </header>
 
@@ -20,6 +30,20 @@ const { id, title, subtitle } = Astro.props;
   .stitle {
     text-align: center;
     margin-bottom: clamp(48px, 6vw, 72px);
+  }
+  .stitle-row {
+    position: relative;
+    width: fit-content;
+    margin-inline: auto;
+  }
+  /* Out of flow, so the title stays centered like in every other section. */
+  .stitle-action {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(100% + 18px);
+    display: flex;
+    align-items: center;
   }
   h2 {
     font: 600 clamp(38px, 4.8vw, 64px) / 1.02 var(--font-display);

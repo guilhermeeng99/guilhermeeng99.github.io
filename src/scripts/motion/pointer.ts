@@ -36,9 +36,10 @@ function initMagnetic(el: HTMLElement): void {
     moveX((event.clientX - rect.left - rect.width / 2) * MAGNET_X);
     moveY((event.clientY - rect.top - rect.height / 2) * MAGNET_Y);
   });
-  // Snap back with a little elastic overshoot, as if released.
+  // Snap back with a little elastic overshoot, as if released. 'auto' only takes over x and y:
+  // `true` would also kill a reveal still fading the button in, leaving it stuck half transparent.
   el.addEventListener('pointerleave', () => {
-    gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: 'elastic.out(1, .4)', overwrite: true });
+    gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: 'elastic.out(1, .4)', overwrite: 'auto' });
   });
 }
 

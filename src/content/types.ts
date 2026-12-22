@@ -1,10 +1,13 @@
 import type { ImageMetadata } from 'astro';
 
+/** Sections with a nav link. */
+export type NavSectionId = 'about' | 'projects' | 'experience' | 'skills' | 'contact';
+
 /** Ids of the in-page sections; they double as the anchor targets (`#about`, ...). */
-export type SectionId = 'about' | 'projects' | 'experience' | 'skills' | 'contact';
+export type SectionId = NavSectionId | 'recognition' | 'recommendations' | 'articles';
 
 export interface NavItem {
-  readonly id: SectionId;
+  readonly id: NavSectionId;
   readonly label: string;
 }
 
@@ -17,7 +20,14 @@ export interface Stat {
 export interface Credential {
   readonly title: string;
   readonly subtitle: string;
+  /** Picks the platform's logo and its `--brand-*` colors. */
+  readonly brand: 'toptal' | 'arc' | 'remotely' | 'andela' | 'bairesdev';
   readonly url: string;
+  /**
+   * True when `url` is the owner's own public profile, which is what JSON-LD `sameAs` may list.
+   * False when the platform keeps profiles behind a login and the link only explains its vetting.
+   */
+  readonly isProfile: boolean;
 }
 
 export interface ContactChannel {
@@ -33,9 +43,37 @@ export interface Company {
   readonly url: string;
 }
 
+/** A real award or program selection. Articles about a project are an `Article`, never this. */
 export interface Award {
+  /** Short name for the badge on the project card. */
   readonly label: string;
+  /** Full name, shown in the Recognition section. */
+  readonly title: string;
+  readonly year: number;
+  /** What was won, matching what the awarding page says. */
+  readonly summary: string;
   readonly url: string;
+}
+
+export interface Article {
+  /** Exactly as published. */
+  readonly title: string;
+  readonly summary: string;
+  readonly url: string;
+  /** Month and year, e.g. "Apr 2026". */
+  readonly published: string;
+  readonly readingMinutes: number;
+  /** Project the article is about; its card then links to the article. */
+  readonly projectId?: string;
+}
+
+export interface Recommendation {
+  readonly name: string;
+  readonly role: string;
+  /** How they worked with the owner, so readers can tell a manager from a peer. */
+  readonly relationship: string;
+  /** One continuous excerpt of the published recommendation, never reworded. */
+  readonly quote: string;
 }
 
 export interface Project {
@@ -78,7 +116,15 @@ export interface Education {
 
 export interface SkillCategory {
   readonly title: string;
-  readonly icon: 'code' | 'layers' | 'terminal';
+  readonly icon:
+    | 'smartphone'
+    | 'globe'
+    | 'cpu'
+    | 'monitor'
+    | 'layers'
+    | 'database'
+    | 'check'
+    | 'terminal';
   readonly items: readonly string[];
 }
 
@@ -136,21 +182,24 @@ export interface SiteContent {
   readonly about: SectionHeader & {
     readonly bio: readonly string[];
     readonly stats: readonly Stat[];
-    readonly credentials: readonly Credential[];
   };
   readonly projects: SectionHeader & {
     readonly details: string;
     readonly otherToggle: string;
     readonly viewOnStore: string;
+    readonly readArticle: string;
     readonly downloads: string;
   };
+  readonly recognition: SectionHeader & { readonly credentials: readonly Credential[] };
   readonly resume: SectionHeader & {
     readonly experienceTitle: string;
     readonly educationTitle: string;
     readonly download: string;
     readonly url: string;
   };
+  readonly recommendations: SectionHeader & { readonly readAll: string; readonly url: string };
   readonly skills: SectionHeader;
+  readonly articles: SectionHeader & { readonly readingTime: (minutes: number) => string };
   readonly contact: {
     readonly title: string;
     readonly subtitle: string;

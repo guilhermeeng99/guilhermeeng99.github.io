@@ -1,13 +1,23 @@
 import { describe, expect, it, vi } from 'vitest';
+import { articles } from '~/content/articles';
 import { education } from '~/content/education';
 import { experience } from '~/content/experience';
-import { featuredProjects, otherProjects, projects } from '~/content/projects';
+import { awardedProjects, featuredProjects, otherProjects, projects } from '~/content/projects';
+import { recommendations } from '~/content/recommendations';
 import { site } from '~/content/site';
 import { skillCategories } from '~/content/skills';
 import { collectLinks, collectStrings, isAllowedLink } from '~/lib/content-rules';
 import { parseCount } from '~/lib/count';
 
-const allContent = { site, projects, experience, education, skillCategories };
+const allContent = {
+  site,
+  projects,
+  experience,
+  education,
+  skillCategories,
+  articles,
+  recommendations,
+};
 
 const EXPECTED_ORDER = [
   'magic_sort',
@@ -19,6 +29,7 @@ const EXPECTED_ORDER = [
   'farm_vs_aliens',
   'mia',
   'parrot',
+  'breathbar',
   'toolzy',
   'investanco',
   'vdx',
@@ -84,15 +95,15 @@ describe('hero', () => {
 });
 
 describe('projects', () => {
-  it('keeps the 17 unique ids in the current order', () => {
+  it('keeps the 18 unique ids in the current order', () => {
     const ids = projects.map((p) => p.id);
     expect(ids).toEqual(EXPECTED_ORDER);
-    expect(new Set(ids).size).toBe(17);
+    expect(new Set(ids).size).toBe(18);
   });
 
   it('features the first six', () => {
     expect(featuredProjects).toHaveLength(6);
-    expect(otherProjects).toHaveLength(11);
+    expect(otherProjects).toHaveLength(12);
     expect(projects.filter((p) => p.featured)).toEqual([...featuredProjects]);
   });
 
@@ -100,6 +111,39 @@ describe('projects', () => {
     for (const project of projects) {
       expect(project.image.src, project.id).toBeTruthy();
       expect(project.imageAlt, project.id).toContain(project.name);
+    }
+  });
+});
+
+describe('awards', () => {
+  it('belong to the three recognized projects only, newest first', () => {
+    expect(awardedProjects.map((p) => [p.id, p.award.year])).toEqual([
+      ['magic_sort', 2024],
+      ['farm_vs_aliens', 2023],
+      ['rabit', 2021],
+    ]);
+  });
+});
+
+describe('articles', () => {
+  it('point at existing projects, one article each', () => {
+    const linked = articles.flatMap(({ projectId }) => projectId ?? []);
+    expect(articles).toHaveLength(5);
+    expect(new Set(linked).size).toBe(linked.length);
+    expect(linked.filter((id) => !projects.some((p) => p.id === id))).toEqual([]);
+  });
+
+  it('never share a link with each other or with an award', () => {
+    const urls = [...articles.map((a) => a.url), ...awardedProjects.map((p) => p.award.url)];
+    expect(new Set(urls).size).toBe(urls.length);
+  });
+});
+
+describe('recommendations', () => {
+  it('say who is speaking and how they worked together', () => {
+    expect(recommendations).toHaveLength(4);
+    for (const { name, role, relationship, quote } of recommendations) {
+      for (const text of [name, role, relationship, quote]) expect(text.trim(), name).not.toBe('');
     }
   });
 });

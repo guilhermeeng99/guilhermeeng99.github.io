@@ -43,7 +43,7 @@ const person = {
   sameAs: [
     channel('github').url,
     channel('linkedin').url,
-    ...site.about.credentials.map((credential) => credential.url),
+    ...site.recognition.credentials.filter(({ isProfile }) => isProfile).map(({ url }) => url),
   ],
   ...(currentRole && { worksFor: { '@type': 'Organization', name: currentRole.company } }),
 };

@@ -1,9 +1,12 @@
 ---
 import About from '~/components/sections/About.astro';
+import Articles from '~/components/sections/Articles.astro';
 import Contact from '~/components/sections/Contact.astro';
 import Hero from '~/components/sections/Hero.astro';
 import Nav from '~/components/sections/Nav.astro';
 import Projects from '~/components/sections/Projects.astro';
+import Recognition from '~/components/sections/Recognition.astro';
+import Recommendations from '~/components/sections/Recommendations.astro';
 import Resume from '~/components/sections/Resume.astro';
 import Skills from '~/components/sections/Skills.astro';
 import { site } from '~/content/site';
@@ -17,8 +20,11 @@ import BaseLayout from '~/layouts/BaseLayout.astro';
     <Hero />
     <About />
     <Projects />
+    <Recognition />
     <Resume />
+    <Recommendations />
     <Skills />
+    <Articles />
     <Contact />
   </main>
 </BaseLayout>

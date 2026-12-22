@@ -1,5 +1,7 @@
 ---
 import Button from '~/components/ui/Button.astro';
+import Icon from '~/components/ui/Icon.astro';
+import IconButton from '~/components/ui/IconButton.astro';
 import SectionTitle from '~/components/ui/SectionTitle.astro';
 import { education } from '~/content/education';
 import { experience } from '~/content/experience';
@@ -19,7 +21,20 @@ function experienceMeta(role: Experience): string[] {
 
 <section class="section" id="experience" aria-labelledby="experience-title">
   <div class="wrap">
-    <SectionTitle id="experience" title={resume.title} subtitle={resume.subtitle} />
+    <SectionTitle id="experience" title={resume.title} subtitle={resume.subtitle}>
+      <IconButton
+        slot="action"
+        href={resume.url}
+        label={resume.download}
+        title={resume.download}
+        variant="primary"
+        download
+        data-magnetic
+        data-rise
+      >
+        <Icon name="download" />
+      </IconButton>
+    </SectionTitle>
     <div class="resume-grid">
       <Timeline title={resume.experienceTitle} icon="briefcase">
         {
