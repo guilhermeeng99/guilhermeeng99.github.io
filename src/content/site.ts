@@ -196,8 +196,11 @@ export const site = {
     footer: `© 2026 ${owner}`,
   },
   assistant: {
-    // Off until the service is released. PUBLIC_ASSISTANT_URL turns it on locally and in tests.
-    endpoint: import.meta.env.PUBLIC_ASSISTANT_URL ?? null,
+    // Set to null, it removes the chat from the site. PUBLIC_ASSISTANT_URL points local work to
+    // another service.
+    endpoint:
+      import.meta.env.PUBLIC_ASSISTANT_URL ??
+      'https://portfolio-assistant.guilhermeeng99.workers.dev/',
     open: 'Ask the portfolio brain',
     close: 'Close chat',
     title: 'Ask the brain',

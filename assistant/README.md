@@ -21,6 +21,11 @@ npm run deploy   # Checks, tests and publishes to Cloudflare
 
 To see the chat on the local site, put `PUBLIC_ASSISTANT_URL=http://localhost:8787` in `.env.development.local` at the repository root.
 
+## Known limits
+
+- The per-minute limit is approximate and separate for each Cloudflare location.
+- A spent daily allowance is remembered by each running copy of the service, so the window may still say "online" until the first question. That question then gets the email.
+
 ## Weekly check
 
 [`health.mjs`](health.mjs) runs every Monday in [`assistant.yml`](../.github/workflows/assistant.yml): it reads the service address from the published site and asks one question. A failure reaches the owner by GitHub email. It does nothing while the chat is off, and a spent daily allowance does not count as a failure.

@@ -75,11 +75,11 @@ The text comes from the published site, so a content change reaches the assistan
 - [x] Visual simulation with fake answers, approved by the owner
 - [x] Knowledge text, endpoint and unit tests
 - [x] Service with its tests
-- [ ] Confirm on the published service that the rate limit binding works on the free plan (otherwise a Durable Object counter)
+- [x] Confirm on the published service that the rate limit binding works on the free plan. It does, but only approximately: 51 of 60 quick requests were refused, and a slower burst of 25 passed whole. Enough for a site with little traffic
 - [x] Compare both models: Gemma 4 26B chosen. GLM 4.7 Flash printed its instructions, spoke as the owner and invented facts
 - [ ] Full run of the questions with the final instructions (the first one stopped at question 17, when the day's allowance ended)
 - [x] Connect the chat, with every failure case ([`assistant.spec.ts`](../../tests/e2e/assistant.spec.ts))
-- [ ] Weekly check, docs (`CLAUDE.md`, `README.md`, roadmap)
+- [x] Weekly check, docs (`CLAUDE.md`, `README.md`, roadmap)
 - [ ] Run `npm run verify`
 - [ ] Owner tests locally and approves
 - [ ] Release in three steps: site with the chat off, service, chat on
