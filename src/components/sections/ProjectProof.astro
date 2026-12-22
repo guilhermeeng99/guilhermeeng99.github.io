@@ -1,0 +1,72 @@
+---
+import Icon from '~/components/ui/Icon.astro';
+import { articles } from '~/content/articles';
+import { site } from '~/content/site';
+import type { Project } from '~/content/types';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { award } = project;
+const labels = site.projects;
+const article = articles.find(({ projectId }) => projectId === project.id);
+---
+
+{
+  award && (
+    <section class="proof">
+      <h2>{labels.award}</h2>
+      <a class="proof-title" href={`${site.recognition.url}#${project.id}`}>
+        <Icon name="star" />
+        {award.title}
+      </a>
+      <p>{award.summary}</p>
+    </section>
+  )
+}
+{
+  article && (
+    <section class="proof">
+      <h2>{labels.article}</h2>
+      <a class="proof-title" href={article.url} target="_blank" rel="noopener noreferrer">
+        {article.title}
+      </a>
+      <p>{article.summary}</p>
+    </section>
+  )
+}
+
+<style>
+  .proof {
+    margin-top: 40px;
+  }
+  .proof-title {
+    display: inline-block;
+    margin-top: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.3s;
+  }
+  .proof-title:hover {
+    text-decoration-color: var(--fg);
+  }
+  /* The same gold star as the badge on the card. */
+  .proof-title :global(.icon) {
+    display: inline-block;
+    margin-right: 8px;
+    vertical-align: -3px;
+    fill: var(--award-star);
+    stroke: var(--award-star);
+  }
+  p {
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+</style>

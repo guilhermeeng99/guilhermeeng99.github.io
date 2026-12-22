@@ -1,0 +1,89 @@
+---
+import AwardImage from '~/components/ui/AwardImage.astro';
+import Button from '~/components/ui/Button.astro';
+import Icon from '~/components/ui/Icon.astro';
+import { site } from '~/content/site';
+import type { Award, Project } from '~/content/types';
+
+interface Props {
+  project: Project & { readonly award: Award };
+  eager?: boolean;
+}
+
+const { project, eager = false } = Astro.props;
+const { award, company } = project;
+const labels = site.recognition;
+---
+
+<article class="detail" id={project.id} aria-labelledby={`${project.id}-title`}>
+  <AwardImage award={award} sizes="(min-width: 1024px) 500px, (min-width: 768px) 42vw, 92vw" eager={eager} />
+  <div>
+    <p class="detail-top mono">
+      <Icon name="star" />
+      {company ? `${award.year} · ${project.name} · ${company.name}` : `${award.year} · ${project.name}`}
+    </p>
+    <h2 id={`${project.id}-title`}>{award.title}</h2>
+    {award.details.map((paragraph) => <p class="detail-text">{paragraph}</p>)}
+    <h3>{labels.contribution}</h3>
+    <p class="detail-text">{award.contribution}</p>
+    <div class="detail-actions">
+      <Button
+        href={award.url}
+        label={labels.announcement}
+        aria-label={`${labels.announcement}: ${award.title}`}
+        variant="ghost"
+        size="sm"
+        icon="arrowUpRight"
+        external
+      />
+    </div>
+  </div>
+</article>
+
+<style>
+  .detail {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+    /* Arriving from the home page must not leave the entry under the fixed nav. */
+    scroll-margin-top: calc(var(--nav-h) + 24px);
+  }
+  .detail-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+  }
+  .detail-top :global(.icon) {
+    flex: none;
+    fill: var(--award-star);
+    stroke: var(--award-star);
+  }
+  h2 {
+    margin-top: 14px;
+    font: 600 clamp(26px, 2.6vw, 34px) / 1.15 var(--font-display);
+    letter-spacing: -0.028em;
+  }
+  h3 {
+    margin-top: 24px;
+    font: 600 17px/1.3 var(--font-display);
+  }
+  .detail-text {
+    margin-top: 14px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--text-2);
+  }
+  h3 + .detail-text {
+    margin-top: 6px;
+  }
+  .detail-actions {
+    margin-top: 24px;
+  }
+  @media (max-width: 767px) {
+    .detail {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

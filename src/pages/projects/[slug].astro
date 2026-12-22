@@ -1,0 +1,48 @@
+---
+import Footer from '~/components/sections/Footer.astro';
+import MoreProjects from '~/components/sections/MoreProjects.astro';
+import Nav from '~/components/sections/Nav.astro';
+import ProjectDetail from '~/components/sections/ProjectDetail.astro';
+import ProjectPager from '~/components/sections/ProjectPager.astro';
+import { projects } from '~/content/projects';
+import { site } from '~/content/site';
+import type { Project } from '~/content/types';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { othersAfter } from '~/lib/others-after';
+import { projectSlug } from '~/lib/project-path';
+
+interface Props {
+  project: Project;
+  /** Every other project, the next one first and the previous one last. */
+  others: readonly Project[];
+}
+
+export function getStaticPaths() {
+  return projects.map((project, index) => ({
+    params: { slug: projectSlug(project.id) },
+    props: { project, others: othersAfter(projects, index) },
+  }));
+}
+
+const { project, others } = Astro.props;
+const next = others[0];
+const previous = others.at(-1);
+---
+
+<BaseLayout title={site.projects.pageTitle(project.name)} description={project.description}>
+  <a class="skip-link" href="#main">{site.a11y.skipToContent}</a>
+  <Nav />
+  <main class="wrap page" id="main">
+    {previous && next && <ProjectPager previous={previous} next={next} />}
+    <ProjectDetail project={project} />
+    <MoreProjects projects={others} />
+    <Footer />
+  </main>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-top: calc(var(--nav-h) + clamp(40px, 6vw, 72px));
+    padding-bottom: 40px;
+  }
+</style>

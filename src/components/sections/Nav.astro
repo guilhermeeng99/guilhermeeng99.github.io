@@ -9,15 +9,18 @@ import ThemeToggle from './ThemeToggle.astro';
 
 // Contact is reached through the CTA, so the inline links stop at Skills (as in the mockup).
 const inlineLinks = site.nav.items.filter((item) => item.id !== 'contact');
+// Other pages link back to the sections of the home page.
+const isHome = Astro.url.pathname === '/';
+const home = isHome ? '' : '/';
 ---
 
 <header class="nav" id="nav">
   <div class="wrap nav-inner">
-    <a class="logo" href="#top" data-target="top" aria-label={site.a11y.logoHome}><Logo /></a>
+    <a class="logo" href={isHome ? '#top' : '/'} data-target={isHome ? 'top' : undefined} aria-label={isHome ? site.a11y.logoHome : site.a11y.logoToHome}><Logo /></a>
     <nav class="nav-links" aria-label={site.a11y.primaryNav}>
       {
         inlineLinks.map((item) => (
-          <a class="nav-link rolls" href={`#${item.id}`} data-target={item.id}>
+          <a class="nav-link rolls" href={`${home}#${item.id}`} data-target={item.id}>
             <RollText text={item.label} />
           </a>
         ))
@@ -25,7 +28,7 @@ const inlineLinks = site.nav.items.filter((item) => item.id !== 'contact');
     </nav>
     <div class="nav-actions">
       <ThemeToggle />
-      <Button class="nav-cta" href="#contact" label={site.nav.cta} data-target="contact" data-magnetic />
+      <Button class="nav-cta" href={`${home}#contact`} label={site.nav.cta} data-target="contact" data-magnetic />
       <button
         class="menu-btn"
         id="menuBtn"

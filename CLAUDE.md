@@ -1,6 +1,6 @@
 # guilhermeeng99.github.io — Project Conventions
 
-Guilherme Passos' personal portfolio — a single-page static site built with **Astro**, deployed to **GitHub Pages** at `guilhermeeng99.github.io`. Showcases projects, experience, skills, and contact in an off-white, typographic layout with GSAP motion. Migrated from Flutter Web in [docs/specs/0008-migrate-to-astro.md](docs/specs/0008-migrate-to-astro.md) (tag `v1.7.0` is the last Flutter release).
+Guilherme Passos' personal portfolio — a static site (one main page plus `/recognition/` and a page per project under `/projects/`) built with **Astro**, deployed to **GitHub Pages** at `guilhermeeng99.github.io`. Showcases projects, experience, skills, and contact in an off-white, typographic layout with GSAP motion. Migrated from Flutter Web in [docs/specs/0008-migrate-to-astro.md](docs/specs/0008-migrate-to-astro.md) (tag `v1.7.0` is the last Flutter release).
 
 ## Project docs
 
@@ -16,16 +16,16 @@ Static output, no backend, no runtime data sources. Every word is in the HTML at
 
 ```
 src/
-├── pages/          # index.astro (the single page), 404.astro, site.webmanifest.ts
+├── pages/          # index.astro (the home page), recognition.astro, projects/[slug].astro, 404.astro, site.webmanifest.ts
 ├── layouts/        # BaseLayout.astro: head, SEO, JSON-LD, inline theme/capability scripts, Toptal anchor
 ├── content/        # Typed copy and data: site.ts, projects.ts, experience.ts, education.ts, skills.ts, articles.ts, recommendations.ts, types.ts
 ├── components/
-│   ├── ui/         # Button, RollText, IconButton, Icon, BrandIcon, Logo, SectionTitle, Chip, StatCard, CredentialBadge, Expander
-│   └── sections/   # Nav (+MobileMenu, ThemeToggle), Hero, About, Projects (+ProjectGrid, ProjectCard), Recognition, Resume (+Timeline, TimelineItem), Recommendations, Skills (+SkillCard), Articles, Contact (+ContactCard, Footer)
+│   ├── ui/         # Button, RollText, IconButton, Icon, BrandIcon, Logo, SectionTitle, Chip, StatCard, CredentialBadge, CredentialList, AwardImage
+│   └── sections/   # Nav (+MobileMenu, ThemeToggle), Hero, About, Projects (+ProjectGrid, ProjectCard), ProjectDetail (+ProjectPager, ProjectProof, MoreProjects), Recognition, AwardDetail, Resume (+Timeline, TimelineItem), Recommendations, Skills (+SkillCard), Articles, Contact (+ContactCard, Footer)
 ├── styles/         # tokens.css (only place for raw colors), global.css (base, utilities, motion pre-states)
-├── scripts/        # main.ts entry: theme.ts, nav.ts, expanders.ts, dom.ts
+├── scripts/        # main.ts entry: theme.ts, nav.ts, expanders.ts, strip.ts, dom.ts
 │   └── motion/     # Lazy chunk: index.ts + shared.ts (default ease, `required()` lookup), hero, lenis, reveals, scramble, counters, projects, timeline, pointer
-├── lib/            # Pure, unit-tested helpers: count.ts, theme.ts, experience.ts, columns.ts, content-rules.ts
+├── lib/            # Pure, unit-tested helpers: count.ts, theme.ts, experience.ts, columns.ts, project-path.ts, others-after.ts, content-rules.ts
 └── assets/         # images/ (profile, projects/*.webp), fonts/*.woff2, icons/*.svg
 public/             # resume.pdf, favicons, robots.txt, og.png, flutter_service_worker.js (kill-switch)
 tests/
@@ -37,7 +37,7 @@ Data flow:
 
 ```
 src/content/*.ts (typed, `as const satisfies`) → section components → ui components → static HTML
-src/scripts/main.ts (deferred) → theme / nav / expanders → motion/index.ts (only when html.motion)
+src/scripts/main.ts (deferred) → theme / nav / expanders / strip → motion/index.ts (only when html.motion)
 ```
 
 Config lives at the root: [`astro.config.mjs`](astro.config.mjs) (site URL, Fonts API, sitemap, `/home` redirect), [`tsconfig.json`](tsconfig.json) (strictest, `~/*` → `src/*`), [`biome.json`](biome.json), [`vitest.config.ts`](vitest.config.ts), [`lighthouserc.json`](lighthouserc.json), [`.nvmrc`](.nvmrc).
@@ -187,8 +187,8 @@ See [`docs/specs/README.md`](docs/specs/README.md) for the canonical template an
 ### Test layers
 
 * **Unit** ([`tests/unit/`](tests/unit/), Vitest) → `src/lib` helpers and content rules ([`tests/unit/content.test.ts`](tests/unit/content.test.ts)): no `—` in any string, links are `https:`, `mailto:` or `/`, 18 unique project ids in the exact 6 + 12 order, featured projects have image + alt, stats keep their suffixes.
-* **E2E smoke** (`tests/e2e/`, Playwright against `astro preview`, desktop 1440 + mobile 390) → no console errors, sections and nav, `/resume.pdf`, expanders and "Other Projects", light-first theme + persistence, reduced motion leaves nothing hidden, JS disabled shows all copy, legacy `/#/home`, `/home` redirect, 404.
-* **Visual** (Playwright `toHaveScreenshot`, reduced motion) → full page at 390 / 768 / 1440 light and 1440 dark. Linux baselines only.
+* **E2E smoke** (`tests/e2e/`, Playwright against `astro preview`, desktop 1440 + mobile 390) → no console errors, sections and nav, `/resume.pdf`, "Other Projects" (also reopened on return), recognition page, project pages (whole card is the link, arrows, strip), light-first theme + persistence, reduced motion leaves nothing hidden, JS disabled shows all copy, legacy `/#/home`, `/home` redirect, 404.
+* **Visual** (Playwright `toHaveScreenshot`, reduced motion) → full home page at 390 / 768 / 1440 light and 1440 dark, plus `/recognition/` and `/projects/rabit/` at 390 and 1440 light. Linux baselines only.
 * **Lighthouse CI** ([`lighthouserc.json`](lighthouserc.json)) → mobile, 3 runs, thresholds above plus script ≤ 120KB and fonts ≤ 200KB.
 
 ---
@@ -210,7 +210,7 @@ See [`docs/specs/README.md`](docs/specs/README.md) for the canonical template an
 * **Failsafe**: the head script removes `.motion` after 3s unless `window.__motionReady` is set; `motion/index.ts` clears every prop and removes `.motion` on any error.
 * **CSS pre-states**: hidden/offset start states are CSS rules under `html.motion` in `global.css`, not `gsap.set`, so nothing flashes. New animated selectors must be added to the `ANIMATED` list in [`src/scripts/motion/index.ts`](src/scripts/motion/index.ts).
 * **Coarse pointers**: tilt, magnetic pull, letter roll and Lenis only run under `(hover: hover) and (pointer: fine)`. Touch gets reveals and counters.
-* **Never hide content without a fallback**: no-JS and reduced motion must show everything. Collapsed panels and "Other Projects" render open in HTML and collapse only under `html.js`.
+* **Never hide content without a fallback**: no-JS and reduced motion must show everything. "Other Projects" renders open in HTML and collapses only under `html.js`.
 * Call `ScrollTrigger.refresh()` after anything that changes layout (Lenis init, image load, expander toggle).
 
 ### User-Facing Copy
@@ -225,7 +225,7 @@ See [`docs/specs/README.md`](docs/specs/README.md) for the canonical template an
 
 ## Theme
 
-Two inputs drive every color: **Gelo** `#EFF1EE` (`--paper`) and **Preto quente** `#161412` (`--ink`). No gradients, glows or blurred glass. Color comes from the project images plus **one accent: champagne gold** (`--gold` fill, `--gold-deep` / `--gold-bright` text, `--gold-star` for the filled award star), reserved for real awards (the badge on project cards and the star in Recognition) so recognition stands out. An article about a project is a plain link, never a gold badge. Don't use gold anywhere else. The one exception to the palette is the platforms' own brand colors (`--brand-*`), used only for the logo discs in `CredentialBadge` (owner decision).
+Two inputs drive every color: **Gelo** `#EFF1EE` (`--paper`) and **Preto quente** `#161412` (`--ink`). No gradients, glows or blurred glass. Color comes from the project images plus **one accent: champagne gold** (`--gold` fill, `--gold-deep` / `--gold-bright` text, `--gold-star` for the filled award star), reserved for real awards (the badge on project cards and the star beside each award in Recognition and on its page) so recognition stands out. An article about a project is a plain link, never a gold badge. Don't use gold anywhere else. The one exception to the palette is the platforms' own brand colors (`--brand-*`), used only for the logo discs in `CredentialBadge` (owner decision).
 
 * **Light is the default** and is rendered server-side (`data-theme="light"`). First visit is always light; `prefers-color-scheme` is deliberately ignored (owner decision).
 * **Dark** is the inverted pair (paper on ink), available through `ThemeToggle`, persisted in `localStorage` and applied by the head script before paint (no flash). `meta[name=theme-color]` follows the theme.
@@ -254,16 +254,20 @@ Space Grotesk and Inter are preloaded; JetBrains Mono is not.
 | Section   | Component                         | Notes                                                       |
 | --------- | --------------------------------- | ----------------------------------------------------------- |
 | Hero      | `Hero.astro`                      | Text left, photo right (`fetchpriority="high"`), CTAs to Projects and Contact. The role shows once, in bold, opening the description |
-| About     | `About.astro`                     | Bio + `StatCard` counters                                   |
-| Projects  | `Projects`, `ProjectGrid`, `ProjectCard` | 6 featured, "Other Projects" `Expander` with 12 more, "What I did" details per card |
-| Recognition | `Recognition.astro`             | 3 Google Play awards from `awardedProjects`, then `CredentialBadge` (Toptal, Arc, Remotely, Andela, BairesDev) |
+| About     | `About.astro`                     | Bio + `StatCard` counters, `CredentialList` (Toptal, Arc, Remotely, Andela, BairesDev) |
+| Projects  | `Projects`, `ProjectGrid`, `ProjectCard` | 6 featured, "Other Projects" toggle with 12 more. The whole card is one link to the project's page |
+| Recognition | `Recognition.astro`             | 3 Google Play awards from `awardedProjects`, image beside the text, each opening its entry on `/recognition/` |
 | Resume    | `Resume`, `Timeline`, `TimelineItem` | Experience + education timelines, résumé download (icon beside the title and button at the end)         |
-| Recommendations | `Recommendations.astro`     | 4 verbatim LinkedIn excerpts, link to the full list         |
+| Recommendations | `Recommendations.astro`     | 4 verbatim LinkedIn excerpts with photo, name linked to the person's profile, link to the full list |
 | Skills    | `Skills`, `SkillCard`             | 8 cards of `Chip`s in two balanced columns (`splitColumns`)  |
 | Articles  | `Articles.astro`                  | 5 LinkedIn articles as a text list, no covers               |
 | Contact   | `Contact`, `ContactCard`, `Footer`| Email, GitHub, LinkedIn                                     |
 
-Shared UI: `SectionTitle` (title + subtitle, optional `action` slot beside the title), `Button`/`RollText` (letter-roll markup built at build time), `Chip`, `Expander` (aria-expanded + inert), `Icon`/`BrandIcon`, `Logo`.
+[`src/pages/recognition.astro`](src/pages/recognition.astro) (`/recognition/`) tells each award in detail (`AwardDetail`) and repeats the `CredentialList`. It has no motion layer: only pages that pass `animated` to `BaseLayout` get the hidden pre-states. Outside the home page the nav links are `/#section`.
+
+[`src/pages/projects/[slug].astro`](src/pages/projects/[slug].astro) builds one page per project at `/projects/<id with hyphens>/` ([`projectPath`](src/lib/project-path.ts)), also without motion: `ProjectDetail` has the description, links, whole image, what the owner did and the technologies; `ProjectProof` adds the award and the article. `ProjectPager` (previous / next) and the `MoreProjects` strip move between projects in the home page order, wrapping around. The card on the home page must stay a single link, so never put another link or button inside it.
+
+Shared UI: `SectionTitle` (title + subtitle, optional `action` slot beside the title), `Button`/`RollText` (letter-roll markup built at build time), `Chip`, `Icon`/`BrandIcon`, `Logo`.
 
 ---
 
@@ -272,9 +276,9 @@ Shared UI: `SectionTitle` (title + subtitle, optional `action` slot beside the t
 * [`site.ts`](src/content/site.ts): nav, hero, about, section labels, contact, a11y strings, SEO (title, description, OG image, JSON-LD inputs).
 * **Years of experience are computed, never typed.** `careerStart` in `site.ts` (Feb 2018, the first software job) feeds [`yearsOfExperience`](src/lib/experience.ts) at build time, and every "N+ years" (hero, About, stat card, SEO description, manifest) uses that value. The monthly scheduled rebuild keeps it current.
 * `/site.webmanifest` is generated by [`src/pages/site.webmanifest.ts`](src/pages/site.webmanifest.ts) from the same content and tokens, so it never drifts.
-* [`projects.ts`](src/content/projects.ts): 18 projects with image imports, metrics, awards, company and store links; `featuredProjects` and `otherProjects` order is asserted by tests.
+* [`projects.ts`](src/content/projects.ts): 18 projects with image imports, metrics, awards, company, `details` (one point per item) and `links` (`{ kind, url }`, labels in `site.projects.links`); `featuredProjects` and `otherProjects` order is asserted by tests.
 * [`experience.ts`](src/content/experience.ts), [`education.ts`](src/content/education.ts), [`skills.ts`](src/content/skills.ts); shapes in [`types.ts`](src/content/types.ts).
-* [`articles.ts`](src/content/articles.ts): LinkedIn articles. `projectId` also puts a "Read the article" button on that project's card, so the link is written once.
+* [`articles.ts`](src/content/articles.ts): LinkedIn articles. `projectId` also shows the article on that project's page, so the link is written once.
 * [`recommendations.ts`](src/content/recommendations.ts): quotes are exact, continuous excerpts of the published text. Never reword them, and only publish a person's quote once the owner confirms they agreed.
 * The résumé is served from [`public/resume.pdf`](public/resume.pdf) at `/resume.pdf`; replace the file to update it, keep the path.
 * **Never create top-level pages or folders named `harvest`, `mia`, `parrot`, `breathbar`, `Toolzy` or `Investanco`**: separate project repos publish their own Pages sites at those paths.
@@ -297,7 +301,7 @@ Shared UI: `SectionTitle` (title + subtitle, optional `action` slot beside the t
 ### Adding a new project
 
 1. Drop the preview image in `src/assets/images/projects/` (webp, uniform 2283/1353 frame) and import it in [`src/content/projects.ts`](src/content/projects.ts).
-2. Add the project object (`as const satisfies Project`) with links, metric, award, `focus`/`fit` if the crop needs it.
+2. Add the project object (`as const satisfies Project`) with `details`, `links` (open each store link first: listings disappear), metric, award, `focus`/`fit` if the crop needs it.
 3. Insert it into `featuredProjects` or `otherProjects` in the intended order.
 4. Update the expected ids and counts in [`tests/unit/content.test.ts`](tests/unit/content.test.ts) (and the "Other Projects" count in the e2e smoke).
 5. Run `npm run verify`; refresh visual baselines via the `update_snapshots` dispatch.

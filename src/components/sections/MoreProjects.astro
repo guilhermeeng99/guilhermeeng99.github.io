@@ -1,0 +1,168 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from '~/components/ui/Icon.astro';
+import { site } from '~/content/site';
+import type { Project } from '~/content/types';
+import { projectPath } from '~/lib/project-path';
+
+interface Props {
+  /** Every other project, the next one first. */
+  projects: readonly Project[];
+}
+
+const { projects } = Astro.props;
+const labels = site.projects;
+---
+
+<section class="more" aria-labelledby="more-title">
+  <div class="more-head">
+    <h2 id="more-title">{labels.more}</h2>
+    {/* Shown only when JavaScript runs and the pointer is a mouse: touch swipes the strip. */}
+    <div class="arrows">
+      <button type="button" data-strip-step="-1" aria-controls="moreStrip" aria-label={labels.scrollBack}>
+        <Icon name="arrowLeft" />
+      </button>
+      <button type="button" data-strip-step="1" aria-controls="moreStrip" aria-label={labels.scrollForward}>
+        <Icon name="arrowRight" />
+      </button>
+    </div>
+  </div>
+  <ul class="strip" id="moreStrip">
+    {
+      projects.map((project) => (
+        <li>
+          <a href={projectPath(project.id)}>
+            <span class:list={['thumb', { contain: project.fit === 'contain' }]}>
+              <Picture
+                src={project.image}
+                alt=""
+                formats={['avif', 'webp']}
+                fallbackFormat="webp"
+                widths={[240, 480, 720]}
+                sizes="240px"
+                loading="lazy"
+                decoding="async"
+                style={project.focus ? `object-position:${project.focus}` : undefined}
+              />
+            </span>
+            <span class="name">{project.name}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .more {
+    margin-top: clamp(72px, 9vw, 120px);
+  }
+  .more-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 44px;
+  }
+  h2 {
+    font: 600 clamp(26px, 2.6vw, 34px) / 1.15 var(--font-display);
+    letter-spacing: -0.028em;
+  }
+  .arrows {
+    display: none;
+    gap: 10px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :global(html.js) .arrows {
+      display: flex;
+    }
+  }
+  .arrows button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    transition:
+      border-color 0.3s,
+      color 0.3s;
+  }
+  .arrows button:hover {
+    border-color: var(--fg);
+  }
+  .arrows button[aria-disabled='true'] {
+    border-color: var(--line);
+    color: var(--line-strong);
+    cursor: default;
+  }
+  /* The strip bleeds to the screen edges on small screens, so a cut card hints at the scroll. */
+  .strip {
+    --bleed: var(--gutter);
+    display: flex;
+    gap: 20px;
+    margin: 18px calc(-1 * var(--bleed)) 0;
+    padding: 6px var(--bleed) 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--bleed);
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  li {
+    flex: 0 0 240px;
+    scroll-snap-align: start;
+  }
+  a {
+    display: block;
+    border-radius: var(--r-md);
+  }
+  .thumb {
+    display: block;
+    position: relative;
+    aspect-ratio: 2283 / 1353;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--sunk);
+    transition: border-color 0.3s;
+  }
+  a:hover .thumb {
+    border-color: var(--fg);
+  }
+  .thumb.contain {
+    background: var(--contain-bg);
+  }
+  .thumb :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .thumb.contain :global(img) {
+    object-fit: contain;
+  }
+  .name {
+    display: block;
+    margin-top: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  /* With empty margins around the page it ends at the content column instead; the few pixels left
+     are room for the focus ring. */
+  @media (min-width: 1220px) {
+    .strip {
+      --bleed: 6px;
+    }
+  }
+  @media (max-width: 599px) {
+    .strip {
+      gap: 14px;
+    }
+    li {
+      flex-basis: 200px;
+    }
+  }
+</style>

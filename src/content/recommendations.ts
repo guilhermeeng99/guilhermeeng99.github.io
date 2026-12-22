@@ -1,3 +1,7 @@
+import adamPhoto from '~/assets/images/people/adam_lamoglia.webp';
+import alikaPhoto from '~/assets/images/people/alika_aquila.webp';
+import danielPhoto from '~/assets/images/people/daniel_jorge.webp';
+import giovaniPhoto from '~/assets/images/people/giovani_lobato.webp';
 import type { Recommendation } from './types';
 
 /**
@@ -8,19 +12,26 @@ import type { Recommendation } from './types';
 export const recommendations: readonly Recommendation[] = [
   {
     name: 'Giovani Lobato',
+    url: 'https://www.linkedin.com/in/giovani-lobato/',
+    photo: giovaniPhoto,
     role: 'Senior Mobile Engineer',
     relationship: 'Worked on the same team',
     quote:
       'He doesn’t just write code, he thinks deeply about architecture, scalability, and long-term product impact.',
   },
   {
-    name: 'Guilherme Borges Gurgel',
-    role: 'Software Engineer',
+    name: 'Daniel Jorge',
+    url: 'https://www.linkedin.com/in/danieljorgeab/',
+    photo: danielPhoto,
+    role: 'Senior Flutter Developer',
     relationship: 'Managed directly by Guilherme',
-    quote: 'He is the kind of leader that helps a team grow while delivering strong results.',
+    quote:
+      'He combines strong Flutter expertise with a collaborative mindset, always willing to discuss ideas and find the best technical approach for the team.',
   },
   {
     name: 'Adam Lamoglia Rammensee',
+    url: 'https://www.linkedin.com/in/adam-lamoglia/',
+    photo: adamPhoto,
     role: 'Senior Mobile Developer',
     relationship: 'Managed directly by Guilherme',
     quote:
@@ -28,6 +39,8 @@ export const recommendations: readonly Recommendation[] = [
   },
   {
     name: 'Alika Aquila',
+    url: 'https://www.linkedin.com/in/alika-aquila/',
+    photo: alikaPhoto,
     role: 'Visual Designer',
     relationship: 'Worked on the same team',
     quote:

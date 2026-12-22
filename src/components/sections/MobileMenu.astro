@@ -1,11 +1,14 @@
 ---
 import { site } from '~/content/site';
+
+// Other pages link back to the sections of the home page.
+const home = Astro.url.pathname === '/' ? '' : '/';
 ---
 
 <nav class="mobile-menu" id="mobileMenu" aria-label={site.a11y.mobileNav}>
   {
     site.nav.items.map((item, i) => (
-      <a href={`#${item.id}`} data-target={item.id}>
+      <a href={`${home}#${item.id}`} data-target={item.id}>
         <span>{item.label}</span>
         <span class="mono">{String(i + 1).padStart(2, '0')}</span>
       </a>

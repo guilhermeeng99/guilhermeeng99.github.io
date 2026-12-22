@@ -12,7 +12,8 @@ Living document for active and planned work on the portfolio. Updated as scope s
 
 ## Now (in flight)
 
-* Nothing in flight.
+* **Recognition page**: awards told in detail at `/recognition/`, images in the section, verifications back in About. See [spec 0010](specs/0010-recognition-page.md).
+* **Project pages**: the home cards become a quick showcase and each project gets its own page with every link. See [spec 0011](specs/0011-project-pages.md).
 
 ---
 
@@ -29,7 +30,6 @@ Living document for active and planned work on the portfolio. Updated as scope s
 
 * **Localization beyond English**: consider PT-BR once English copy stabilizes. Would mean per-locale content modules and Astro i18n routing.
 * **CMS-driven projects**: drive the project list from a CMS or content collection so adding a project does not touch TypeScript. Trade-off: more moving parts for a list that changes a few times a year; the typed modules were chosen deliberately in [spec 0008](specs/0008-migrate-to-astro.md).
-* **Per-project case study pages**: static pages for the strongest projects (avoiding the reserved `harvest`, `mia`, `parrot`, `breathbar`, `Toolzy`, `Investanco` paths).
 
 ---
 

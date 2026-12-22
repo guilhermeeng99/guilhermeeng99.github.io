@@ -1,0 +1,40 @@
+---
+import { Picture } from 'astro:assets';
+import type { Award } from '~/content/types';
+
+interface Props {
+  award: Award;
+  sizes: string;
+  eager?: boolean;
+  /** Leave the alt empty where the title right beside it already says the same. */
+  decorative?: boolean;
+}
+
+const { award, sizes, eager = false, decorative = false } = Astro.props;
+---
+
+<div class="award-image">
+  <Picture
+    src={award.image}
+    alt={decorative ? '' : award.imageAlt}
+    formats={['avif', 'webp']}
+    fallbackFormat="webp"
+    widths={[320, 560, 800, 1100]}
+    sizes={sizes}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+</div>
+
+<style>
+  /* No fixed ratio: the art has text near its edges, so it is never cropped. */
+  .award-image {
+    overflow: hidden;
+    border-radius: var(--r-md);
+  }
+  .award-image :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

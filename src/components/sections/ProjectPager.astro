@@ -1,0 +1,76 @@
+---
+import Icon from '~/components/ui/Icon.astro';
+import { site } from '~/content/site';
+import type { Project } from '~/content/types';
+import { projectPath } from '~/lib/project-path';
+
+interface Props {
+  previous: Project;
+  next: Project;
+}
+
+const { previous, next } = Astro.props;
+const labels = site.projects;
+---
+
+<nav class="pager" id="top" aria-label={labels.pagerNav}>
+  <a class="back" href="/#projects">{labels.back}</a>
+  <div class="steps">
+    <a class="step" href={projectPath(previous.id)} aria-label={labels.previous(previous.name)} rel="prev">
+      <Icon name="arrowLeft" />
+      <span>{previous.name}</span>
+    </a>
+    <a class="step" href={projectPath(next.id)} aria-label={labels.next(next.name)} rel="next">
+      <span>{next.name}</span>
+      <Icon name="arrowRight" />
+    </a>
+  </div>
+</nav>
+
+<style>
+  .pager {
+    /* Without JavaScript the footer's #top link must reach the real top, not the fixed nav. */
+    scroll-margin-top: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+  .back {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .steps {
+    display: flex;
+    gap: 28px;
+  }
+  .step {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    transition: color 0.3s;
+  }
+  .back:hover,
+  .step:hover {
+    color: var(--fg);
+  }
+  /* Two project names do not fit beside the back link: phones get round arrow buttons. */
+  @media (max-width: 767px) {
+    .steps {
+      gap: 10px;
+    }
+    .step {
+      justify-content: center;
+      width: 44px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+    }
+    .step span {
+      display: none;
+    }
+  }
+</style>

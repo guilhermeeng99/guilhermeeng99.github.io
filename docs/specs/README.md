@@ -59,7 +59,7 @@ What must be true when this is done. Bullet list of observable, testable stateme
 How the change is structured. Call out:
 
 - Files to be created, modified, or deleted (with paths).
-- Existing components, scripts and helpers being reused (`SectionTitle`, `Expander`, `Chip`, motion modules, `src/lib` helpers, etc.).
+- Existing components, scripts and helpers being reused (`SectionTitle`, `Button`, `Chip`, motion modules, `src/lib` helpers, etc.).
 - Data flow (content module → section component → ui component; client script → motion module).
 - Design tokens, content fields and public files touched; motion gates (reduced motion, fine pointer, no-JS fallback).
 - Trade-offs considered and rejected (one line each).
@@ -121,3 +121,5 @@ ls docs/specs/
 * [0007 — Faster Web Cold Load](0007-faster-web-load.md)
 * [0008 — Migrate To Astro](0008-migrate-to-astro.md)
 * [0009 — Recognition, Recommendations and Articles](0009-social-proof.md)
+* [0010 — Recognition page](0010-recognition-page.md)
+* [0011 — Project pages](0011-project-pages.md)

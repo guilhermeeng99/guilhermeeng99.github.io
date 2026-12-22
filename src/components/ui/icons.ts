@@ -4,6 +4,8 @@
  */
 export const ICON_PATHS = {
   arrowUpRight: '<path d="M7 17 17 7M8 7h9v9"/>',
+  arrowLeft: '<path d="M20 12H5M11 6l-6 6 6 6"/>',
+  arrowRight: '<path d="M4 12h15M13 6l6 6-6 6"/>',
   chevronDown: '<path d="m6 9 6 6 6-6"/>',
   arrowDown: '<path d="M12 4v15M6 13l6 6 6-6"/>',
   download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
