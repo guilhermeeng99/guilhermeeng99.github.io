@@ -123,3 +123,4 @@ ls docs/specs/
 * [0009 — Recognition, Recommendations and Articles](0009-social-proof.md)
 * [0010 — Recognition page](0010-recognition-page.md)
 * [0011 — Project pages](0011-project-pages.md)
+* [0012 — Portfolio assistant](0012-portfolio-assistant.md)

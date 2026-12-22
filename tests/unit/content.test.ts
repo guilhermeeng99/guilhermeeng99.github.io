@@ -29,17 +29,17 @@ const EXPECTED_ORDER = [
   'cups',
   'movement_challenge',
   'farm_vs_aliens',
+  'vdx',
+  'blu_bi',
+  'booze',
+  'never_have_i_ever_x',
+  'investanco',
+  'harvest',
+  'drop_merge',
   'mia',
   'parrot',
   'breathbar',
   'toolzy',
-  'investanco',
-  'vdx',
-  'harvest',
-  'drop_merge',
-  'blu_bi',
-  'booze',
-  'never_have_i_ever_x',
 ];
 
 /**
@@ -128,6 +128,7 @@ describe('projects', () => {
     const hosts: Partial<Record<ProjectLinkKind, string>> = {
       googlePlay: 'https://play.google.com/store/apps/details?id=',
       appStore: 'https://apps.apple.com/',
+      webGame: 'https://www.crazygames.com/game/',
       github: 'https://github.com/guilhermeeng99/',
       appMagic: 'https://appmagic.rocks/',
     };

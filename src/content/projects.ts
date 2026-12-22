@@ -158,6 +158,7 @@ const cups = {
   metric: '4.5M+',
   company: bluStudios,
   links: [
+    { kind: 'webGame', url: 'https://www.crazygames.com/game/cups---water-sort-puzzle' },
     { kind: 'appStore', url: 'https://apps.apple.com/app/id1541421297' },
     { kind: 'appMagic', url: 'https://appmagic.rocks/ipad/cups/1541421297' },
   ],
@@ -388,6 +389,7 @@ const dropMerge = {
   featured: false,
   company: bluStudios,
   links: [
+    { kind: 'webGame', url: 'https://www.crazygames.com/game/drop-merge-the-numbers' },
     { kind: 'appStore', url: 'https://apps.apple.com/app/id1559407907' },
     { kind: 'appMagic', url: 'https://appmagic.rocks/iphone/drop-and-merge/1559407907' },
   ],
@@ -472,17 +474,17 @@ export const featuredProjects = [
 /** Revealed by the "Other Projects" toggle, in the order of ProjectsSectionData.otherProjects(). */
 export const otherProjects = [
   farmVsAliens,
+  vdx,
+  bluBi,
+  booze,
+  neverHaveIEverX,
+  investanco,
+  harvest,
+  dropMerge,
   mia,
   parrot,
   breathbar,
   toolzy,
-  investanco,
-  vdx,
-  harvest,
-  dropMerge,
-  bluBi,
-  booze,
-  neverHaveIEverX,
 ] as const satisfies readonly Project[];
 
 /** All 18 projects: featured first, then the others. */

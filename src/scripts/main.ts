@@ -1,3 +1,4 @@
+import { initAssistant } from './assistant';
 import { initExpanders } from './expanders';
 import { initNav } from './nav';
 import { initStrip } from './strip';
@@ -19,4 +20,11 @@ if (root.classList.contains('motion')) {
       console.error(error);
       root.classList.remove('motion');
     });
+}
+
+// Last and guarded on purpose: the chat is an extra, so nothing in it may stop the code above.
+try {
+  initAssistant();
+} catch (error) {
+  console.error(error);
 }
