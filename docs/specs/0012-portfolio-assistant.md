@@ -95,5 +95,5 @@ The text comes from the published site, so a content change reaches the assistan
 - [ ] 390, 768 and 1440 in both themes; the button does not cover the footer links
 - [x] Service refuses a wrong origin, long text, forged messages and bad formats, and never sends a missing or replaced text to the model
 - [ ] One forced failure of the weekly check reaches the owner by email
-- [ ] New visual baselines for the button and the panel at 390 and 1440, light and dark
+- [x] New visual baselines for the button and the panel at 390 and 1440, light and dark
 - [ ] CI passes on the branch
