@@ -1,8 +1,27 @@
 import { test as base, expect, type Page } from '@playwright/test';
 
-/** The six landmark ids, in page order (src/scripts/nav.ts keeps the same list). */
-export const SECTION_IDS = ['top', 'about', 'projects', 'experience', 'skills', 'contact'] as const;
+/** Every section id, in page order. */
+export const SECTION_IDS = [
+  'top',
+  'about',
+  'projects',
+  'recognition',
+  'experience',
+  'recommendations',
+  'skills',
+  'articles',
+  'contact',
+] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
+
+/** The sections with a link in the nav. */
+export const NAV_SECTIONS = [
+  'about',
+  'projects',
+  'experience',
+  'skills',
+  'contact',
+] as const satisfies readonly SectionId[];
 
 interface ConsoleGuard {
   /** Tolerate console errors matching this pattern for the rest of the test. */

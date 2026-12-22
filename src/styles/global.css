@@ -139,6 +139,22 @@ svg {
   will-change: transform;
 }
 
+/* A title link that makes its whole card or row clickable while screen readers still hear just the
+   title. The container needs position: relative; the focus ring follows the clickable area. */
+.stretched::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-md);
+}
+.stretched:focus-visible {
+  outline: none;
+}
+.stretched:focus-visible::after {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
 /* chip list (project stacks and skills) */
 .chips {
   display: flex;

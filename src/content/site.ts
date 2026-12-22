@@ -74,18 +74,6 @@ export const site = {
       { value: '20+', label: 'Products Shipped' },
       { value: '14', label: 'Max Team Size Co-led' },
     ],
-    credentials: [
-      {
-        title: 'Top 3% Talent',
-        subtitle: 'Verified by Toptal',
-        url: 'https://talent.toptal.com/resume/developers/guilherme-passos',
-      },
-      {
-        title: 'Arc Certified Developer',
-        subtitle: 'Verified by Arc.dev',
-        url: 'https://arc.dev/@guilhermepassos744364',
-      },
-    ],
   },
   projects: {
     title: 'Featured Projects',
@@ -93,7 +81,52 @@ export const site = {
     details: 'What I did in this project',
     otherToggle: 'Other Projects',
     viewOnStore: 'View on Store',
+    readArticle: 'Read the article',
     downloads: 'downloads',
+  },
+  recognition: {
+    title: 'Recognition',
+    subtitle: 'Programs and awards received throughout my career',
+    credentials: [
+      {
+        title: 'Top 3% Talent',
+        subtitle: 'Verified by Toptal',
+        brand: 'toptal',
+        url: 'https://talent.toptal.com/resume/developers/guilherme-passos',
+        isProfile: true,
+      },
+      {
+        title: 'Arc Certified Developer',
+        subtitle: 'Verified by Arc.dev',
+        brand: 'arc',
+        url: 'https://arc.dev/@guilhermepassos744364',
+        isProfile: true,
+      },
+      {
+        title: 'IC5 Tech Lead',
+        subtitle: 'Verified by Remotely',
+        brand: 'remotely',
+        url: 'https://platform.remotely.works/c/DSBPQUIRV54496UJB02Q9FGUO0',
+        isProfile: true,
+      },
+      {
+        // "Verified by" is the owner's wording for every badge. Andela's own label is "Andela Certified";
+        // it uses "Andela Verified" for its staff.
+        title: 'Andela Certified Engineer',
+        subtitle: 'Verified by Andela',
+        brand: 'andela',
+        url: 'https://www.andela.com/for-talent',
+        isProfile: false,
+      },
+      {
+        // Owner's wording for the passed assessments and technical interview, not an official title.
+        title: 'BairesDev Vetted Engineer',
+        subtitle: 'Verified by BairesDev',
+        brand: 'bairesdev',
+        url: 'https://www.bairesdev.com/top-1-percent/',
+        isProfile: false,
+      },
+    ],
   },
   resume: {
     title: 'Resume',
@@ -103,9 +136,20 @@ export const site = {
     download: 'Download Resume',
     url: '/resume.pdf',
   },
+  recommendations: {
+    title: 'Recommendations',
+    subtitle: "What people I've worked with say",
+    readAll: 'Read all on LinkedIn',
+    url: 'https://www.linkedin.com/in/guigapassos/details/recommendations/',
+  },
   skills: {
     title: 'Skills & Expertise',
     subtitle: 'Technologies and tools I use to bring ideas to life',
+  },
+  articles: {
+    title: 'Articles',
+    subtitle: 'Lessons from building and shipping real products',
+    readingTime: (minutes) => `${minutes} min read`,
   },
   contact: {
     title: "Let's Work Together",

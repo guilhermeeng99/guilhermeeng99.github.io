@@ -120,3 +120,4 @@ ls docs/specs/
 * [0006 — Remove Firebase + Remote Config, Speed Up Loading](0006-remove-firebase-remote-config.md)
 * [0007 — Faster Web Cold Load](0007-faster-web-load.md)
 * [0008 — Migrate To Astro](0008-migrate-to-astro.md)
+* [0009 — Recognition, Recommendations and Articles](0009-social-proof.md)

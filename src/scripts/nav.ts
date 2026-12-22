@@ -1,3 +1,4 @@
+import type { NavSectionId, SectionId } from '~/content/types';
 import { prefersReducedMotion, queryAll } from './dom';
 
 /** Scrolls the page to a y offset. The motion layer swaps in Lenis when it runs. */
@@ -7,7 +8,18 @@ type MenuOpenHook = (links: HTMLElement[]) => void;
 const SCROLLED_AT = 16;
 /** Small breathing room above a section's title when jumping to it. */
 const SECTION_GAP = 8;
-const SECTION_IDS = ['top', 'about', 'projects', 'experience', 'skills', 'contact'] as const;
+/** Section id to the nav link it lights up: sections without a link use the one before them. */
+const ACTIVE_LINK: Readonly<Record<'top' | SectionId, 'top' | NavSectionId>> = {
+  top: 'top',
+  about: 'about',
+  projects: 'projects',
+  recognition: 'projects',
+  experience: 'experience',
+  recommendations: 'experience',
+  skills: 'skills',
+  articles: 'skills',
+  contact: 'contact',
+};
 
 let scroller: Scroller | null = null;
 let onMenuOpen: MenuOpenHook | null = null;
@@ -63,20 +75,26 @@ function initScrollState(nav: HTMLElement): void {
 /** Marks the nav link of the section crossing the middle band of the viewport. */
 function initActiveLink(): void {
   const links = queryAll('.nav-link');
+  const targets = new Map<Element, string>();
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         for (const link of links) {
-          link.classList.toggle('is-active', link.getAttribute('data-target') === entry.target.id);
+          link.classList.toggle(
+            'is-active',
+            link.getAttribute('data-target') === targets.get(entry.target),
+          );
         }
       }
     },
     { rootMargin: '-45% 0px -50% 0px' },
   );
-  for (const id of SECTION_IDS) {
+  for (const [id, target] of Object.entries(ACTIVE_LINK)) {
     const section = document.getElementById(id);
-    if (section) observer.observe(section);
+    if (!section) continue;
+    targets.set(section, target);
+    observer.observe(section);
   }
 }
 

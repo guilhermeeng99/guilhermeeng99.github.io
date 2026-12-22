@@ -1,22 +1,38 @@
 ---
+import andelaSvg from '~/assets/icons/andela.svg?raw';
+import arcSvg from '~/assets/icons/arc.svg?raw';
+import bairesdevSvg from '~/assets/icons/bairesdev.svg?raw';
 import githubSvg from '~/assets/icons/github.svg?raw';
 import linkedinSvg from '~/assets/icons/linkedin.svg?raw';
+import remotelySvg from '~/assets/icons/remotely.svg?raw';
+import toptalSvg from '~/assets/icons/toptal.svg?raw';
+import type { Credential } from '~/content/types';
 
 interface Props {
-  name: 'github' | 'linkedin';
+  name: 'github' | 'linkedin' | Credential['brand'];
 }
 
 // Only the path is reused: the source files carry role="img" + <title>, but every use here is
 // decorative (the surrounding link has the accessible name).
-const SOURCES = { github: githubSvg, linkedin: linkedinSvg } as const;
+const SOURCES = {
+  github: githubSvg,
+  linkedin: linkedinSvg,
+  toptal: toptalSvg,
+  arc: arcSvg,
+  remotely: remotelySvg,
+  andela: andelaSvg,
+  bairesdev: bairesdevSvg,
+} as const;
 
-function pathOf(svg: string): string {
+function parse(svg: string) {
   const d = svg.match(/\sd="([^"]+)"/)?.[1];
-  if (!d) throw new Error('Brand icon has no path');
-  return d;
+  const viewBox = svg.match(/\sviewBox="([^"]+)"/)?.[1];
+  if (!d || !viewBox) throw new Error('Brand icon needs a path and a viewBox');
+  return { d, viewBox, evenOdd: svg.includes('fill-rule="evenodd"') };
 }
 
 const { name } = Astro.props;
+const { d, viewBox, evenOdd } = parse(SOURCES[name]);
 ---
 
-<svg class="icon icon-fill" viewBox="0 0 24 24" aria-hidden="true"><path d={pathOf(SOURCES[name])} /></svg>
+<svg class="icon icon-fill" viewBox={viewBox} aria-hidden="true"><path d={d} fill-rule={evenOdd ? 'evenodd' : undefined} /></svg>

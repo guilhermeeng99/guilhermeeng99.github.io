@@ -18,14 +18,14 @@ Static output, no backend, no runtime data sources. Every word is in the HTML at
 src/
 ├── pages/          # index.astro (the single page), 404.astro, site.webmanifest.ts
 ├── layouts/        # BaseLayout.astro: head, SEO, JSON-LD, inline theme/capability scripts, Toptal anchor
-├── content/        # Typed copy and data: site.ts, projects.ts, experience.ts, education.ts, skills.ts, types.ts
+├── content/        # Typed copy and data: site.ts, projects.ts, experience.ts, education.ts, skills.ts, articles.ts, recommendations.ts, types.ts
 ├── components/
 │   ├── ui/         # Button, RollText, IconButton, Icon, BrandIcon, Logo, SectionTitle, Chip, StatCard, CredentialBadge, Expander
-│   └── sections/   # Nav (+MobileMenu, ThemeToggle), Hero, About, Projects (+ProjectGrid, ProjectCard), Resume (+Timeline, TimelineItem), Skills (+SkillCard), Contact (+ContactCard, Footer)
+│   └── sections/   # Nav (+MobileMenu, ThemeToggle), Hero, About, Projects (+ProjectGrid, ProjectCard), Recognition, Resume (+Timeline, TimelineItem), Recommendations, Skills (+SkillCard), Articles, Contact (+ContactCard, Footer)
 ├── styles/         # tokens.css (only place for raw colors), global.css (base, utilities, motion pre-states)
 ├── scripts/        # main.ts entry: theme.ts, nav.ts, expanders.ts, dom.ts
 │   └── motion/     # Lazy chunk: index.ts + shared.ts (default ease, `required()` lookup), hero, lenis, reveals, scramble, counters, projects, timeline, pointer
-├── lib/            # Pure, unit-tested helpers: count.ts, theme.ts, experience.ts, content-rules.ts
+├── lib/            # Pure, unit-tested helpers: count.ts, theme.ts, experience.ts, columns.ts, content-rules.ts
 └── assets/         # images/ (profile, projects/*.webp), fonts/*.woff2, icons/*.svg
 public/             # resume.pdf, favicons, robots.txt, og.png, flutter_service_worker.js (kill-switch)
 tests/
@@ -186,7 +186,7 @@ See [`docs/specs/README.md`](docs/specs/README.md) for the canonical template an
 
 ### Test layers
 
-* **Unit** ([`tests/unit/`](tests/unit/), Vitest) → `src/lib` helpers and content rules ([`tests/unit/content.test.ts`](tests/unit/content.test.ts)): no `—` in any string, links are `https:`, `mailto:` or `/`, 17 unique project ids in the exact 6 + 11 order, featured projects have image + alt, stats keep their suffixes.
+* **Unit** ([`tests/unit/`](tests/unit/), Vitest) → `src/lib` helpers and content rules ([`tests/unit/content.test.ts`](tests/unit/content.test.ts)): no `—` in any string, links are `https:`, `mailto:` or `/`, 18 unique project ids in the exact 6 + 12 order, featured projects have image + alt, stats keep their suffixes.
 * **E2E smoke** (`tests/e2e/`, Playwright against `astro preview`, desktop 1440 + mobile 390) → no console errors, sections and nav, `/resume.pdf`, expanders and "Other Projects", light-first theme + persistence, reduced motion leaves nothing hidden, JS disabled shows all copy, legacy `/#/home`, `/home` redirect, 404.
 * **Visual** (Playwright `toHaveScreenshot`, reduced motion) → full page at 390 / 768 / 1440 light and 1440 dark. Linux baselines only.
 * **Lighthouse CI** ([`lighthouserc.json`](lighthouserc.json)) → mobile, 3 runs, thresholds above plus script ≤ 120KB and fonts ≤ 200KB.
@@ -225,7 +225,7 @@ See [`docs/specs/README.md`](docs/specs/README.md) for the canonical template an
 
 ## Theme
 
-Two inputs drive every color: **Gelo** `#EFF1EE` (`--paper`) and **Preto quente** `#161412` (`--ink`). No gradients, glows or blurred glass. Color comes from the project images plus **one accent: champagne gold** (`--gold` fill, `--gold-deep` / `--gold-bright` text, `--gold-star` for the filled award star), reserved for project award badges so recognition stands out. Don't use gold anywhere else.
+Two inputs drive every color: **Gelo** `#EFF1EE` (`--paper`) and **Preto quente** `#161412` (`--ink`). No gradients, glows or blurred glass. Color comes from the project images plus **one accent: champagne gold** (`--gold` fill, `--gold-deep` / `--gold-bright` text, `--gold-star` for the filled award star), reserved for real awards (the badge on project cards and the star in Recognition) so recognition stands out. An article about a project is a plain link, never a gold badge. Don't use gold anywhere else. The one exception to the palette is the platforms' own brand colors (`--brand-*`), used only for the logo discs in `CredentialBadge` (owner decision).
 
 * **Light is the default** and is rendered server-side (`data-theme="light"`). First visit is always light; `prefers-color-scheme` is deliberately ignored (owner decision).
 * **Dark** is the inverted pair (paper on ink), available through `ThemeToggle`, persisted in `localStorage` and applied by the head script before paint (no flash). `meta[name=theme-color]` follows the theme.
@@ -249,18 +249,21 @@ Space Grotesk and Inter are preloaded; JetBrains Mono is not.
 
 ## Page structure
 
-[`src/pages/index.astro`](src/pages/index.astro) renders, inside `BaseLayout`: skip link → `Nav` → `<main>` with the six sections in order. Nav links are in-page anchors (`#about`, `#projects`, …) scrolled through Lenis or native scroll with a small fixed gap (`SECTION_GAP` in `nav.ts`, not the nav height; none for Contact); the nav stays pinned at the top (solid once the page scrolls).
+[`src/pages/index.astro`](src/pages/index.astro) renders, inside `BaseLayout`: skip link → `Nav` → `<main>` with the nine sections in order (Hero included). Recognition, Recommendations and Articles have no nav link; `ACTIVE_LINK` in `nav.ts` lights up the link of the section before them. Nav links are in-page anchors (`#about`, `#projects`, …) scrolled through Lenis or native scroll with a small fixed gap (`SECTION_GAP` in `nav.ts`, not the nav height; none for Contact); the nav stays pinned at the top (solid once the page scrolls).
 
 | Section   | Component                         | Notes                                                       |
 | --------- | --------------------------------- | ----------------------------------------------------------- |
 | Hero      | `Hero.astro`                      | Text left, photo right (`fetchpriority="high"`), CTAs to Projects and Contact. The role shows once, in bold, opening the description |
-| About     | `About.astro`                     | Bio + `StatCard` counters, `CredentialBadge` (Toptal, Arc)  |
-| Projects  | `Projects`, `ProjectGrid`, `ProjectCard` | 6 featured, "Other Projects" `Expander` with 11 more, "What I did" details per card |
-| Resume    | `Resume`, `Timeline`, `TimelineItem` | Experience + education timelines, résumé download         |
-| Skills    | `Skills`, `SkillCard`             | 3 cards of `Chip`s                                          |
+| About     | `About.astro`                     | Bio + `StatCard` counters                                   |
+| Projects  | `Projects`, `ProjectGrid`, `ProjectCard` | 6 featured, "Other Projects" `Expander` with 12 more, "What I did" details per card |
+| Recognition | `Recognition.astro`             | 3 Google Play awards from `awardedProjects`, then `CredentialBadge` (Toptal, Arc, Remotely, Andela, BairesDev) |
+| Resume    | `Resume`, `Timeline`, `TimelineItem` | Experience + education timelines, résumé download (icon beside the title and button at the end)         |
+| Recommendations | `Recommendations.astro`     | 4 verbatim LinkedIn excerpts, link to the full list         |
+| Skills    | `Skills`, `SkillCard`             | 8 cards of `Chip`s in two balanced columns (`splitColumns`)  |
+| Articles  | `Articles.astro`                  | 5 LinkedIn articles as a text list, no covers               |
 | Contact   | `Contact`, `ContactCard`, `Footer`| Email, GitHub, LinkedIn                                     |
 
-Shared UI: `SectionTitle` (title + subtitle), `Button`/`RollText` (letter-roll markup built at build time), `Chip`, `Expander` (aria-expanded + inert), `Icon`/`BrandIcon`, `Logo`.
+Shared UI: `SectionTitle` (title + subtitle, optional `action` slot beside the title), `Button`/`RollText` (letter-roll markup built at build time), `Chip`, `Expander` (aria-expanded + inert), `Icon`/`BrandIcon`, `Logo`.
 
 ---
 
@@ -269,10 +272,12 @@ Shared UI: `SectionTitle` (title + subtitle), `Button`/`RollText` (letter-roll m
 * [`site.ts`](src/content/site.ts): nav, hero, about, section labels, contact, a11y strings, SEO (title, description, OG image, JSON-LD inputs).
 * **Years of experience are computed, never typed.** `careerStart` in `site.ts` (Feb 2018, the first software job) feeds [`yearsOfExperience`](src/lib/experience.ts) at build time, and every "N+ years" (hero, About, stat card, SEO description, manifest) uses that value. The monthly scheduled rebuild keeps it current.
 * `/site.webmanifest` is generated by [`src/pages/site.webmanifest.ts`](src/pages/site.webmanifest.ts) from the same content and tokens, so it never drifts.
-* [`projects.ts`](src/content/projects.ts): 17 projects with image imports, metrics, awards, company and store links; `featuredProjects` and `otherProjects` order is asserted by tests.
+* [`projects.ts`](src/content/projects.ts): 18 projects with image imports, metrics, awards, company and store links; `featuredProjects` and `otherProjects` order is asserted by tests.
 * [`experience.ts`](src/content/experience.ts), [`education.ts`](src/content/education.ts), [`skills.ts`](src/content/skills.ts); shapes in [`types.ts`](src/content/types.ts).
+* [`articles.ts`](src/content/articles.ts): LinkedIn articles. `projectId` also puts a "Read the article" button on that project's card, so the link is written once.
+* [`recommendations.ts`](src/content/recommendations.ts): quotes are exact, continuous excerpts of the published text. Never reword them, and only publish a person's quote once the owner confirms they agreed.
 * The résumé is served from [`public/resume.pdf`](public/resume.pdf) at `/resume.pdf`; replace the file to update it, keep the path.
-* **Never create top-level pages or folders named `harvest`, `mia`, `parrot`, `Toolzy` or `Investanco`**: separate project repos publish their own Pages sites at those paths.
+* **Never create top-level pages or folders named `harvest`, `mia`, `parrot`, `breathbar`, `Toolzy` or `Investanco`**: separate project repos publish their own Pages sites at those paths.
 * `public/flutter_service_worker.js` is a kill-switch for visitors still holding the old Flutter service worker. Keep it until the end of 2027.
 
 ---

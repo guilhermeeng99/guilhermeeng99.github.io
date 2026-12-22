@@ -1,0 +1,109 @@
+---
+import CredentialBadge from '~/components/ui/CredentialBadge.astro';
+import Icon from '~/components/ui/Icon.astro';
+import SectionTitle from '~/components/ui/SectionTitle.astro';
+import { awardedProjects } from '~/content/projects';
+import { site } from '~/content/site';
+
+const { recognition } = site;
+---
+
+<section class="section" id="recognition" aria-labelledby="recognition-title">
+  <div class="wrap">
+    <SectionTitle id="recognition" title={recognition.title} subtitle={recognition.subtitle} />
+    <ul class="awards">
+      {
+        awardedProjects.map(({ name, company, award }) => (
+          <li class="card award" data-tilt data-rise>
+            <p class="award-top mono">
+              <Icon name="star" />
+              {award.year}
+            </p>
+            <h3>
+              <a class="stretched" href={award.url} target="_blank" rel="noopener noreferrer">
+                {award.title}
+              </a>
+            </h3>
+            <p class="award-summary">{award.summary}</p>
+            <p class="award-project mono">{company ? `${name} · ${company.name}` : name}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="creds">
+      {recognition.credentials.map((credential) => <CredentialBadge credential={credential} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .awards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .award {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 28px;
+  }
+  .award-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+  }
+  /* The same gold star as the badge on the project cards, so the two read as one thing. */
+  .award-top :global(.icon) {
+    fill: var(--award-star);
+    stroke: var(--award-star);
+  }
+  h3 {
+    margin-top: 18px;
+    font: 600 22px/1.2 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .award-summary {
+    margin: 10px 0 20px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+  .award-project {
+    margin-top: auto;
+    color: var(--muted);
+  }
+  /* Same three columns as the awards above; the shorter last row stays centered. */
+  .creds {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 24px;
+  }
+  .creds > :global(.cred) {
+    flex: 0 0 calc((100% - 48px) / 3);
+  }
+  @media (max-width: 1023px) {
+    .creds > :global(.cred) {
+      flex-basis: calc((100% - 24px) / 2);
+    }
+  }
+  @media (max-width: 767px) {
+    .creds {
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .creds > :global(.cred) {
+      flex-basis: 100%;
+    }
+    .awards {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .award {
+      padding: 22px;
+    }
+  }
+</style>

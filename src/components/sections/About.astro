@@ -1,12 +1,9 @@
 ---
-import CredentialBadge from '~/components/ui/CredentialBadge.astro';
 import SectionTitle from '~/components/ui/SectionTitle.astro';
 import StatCard from '~/components/ui/StatCard.astro';
 import { site } from '~/content/site';
 
 const { about } = site;
-// Toptal gets the verified seal, Arc the medal (same order as the credentials list).
-const credentialIcons = ['verified', 'medal'] as const;
 ---
 
 <section class="section" id="about" aria-labelledby="about-title">
@@ -19,13 +16,6 @@ const credentialIcons = ['verified', 'medal'] as const;
       <ul class="stats">
         {about.stats.map((stat) => <StatCard stat={stat} />)}
       </ul>
-    </div>
-    <div class="creds">
-      {
-        about.credentials.map((credential, i) => (
-          <CredentialBadge credential={credential} icon={credentialIcons[i] ?? 'verified'} />
-        ))
-      }
     </div>
   </div>
 </section>
@@ -53,13 +43,6 @@ const credentialIcons = ['verified', 'medal'] as const;
   .stats {
     display: grid;
     gap: 12px;
-  }
-  .creds {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 14px;
-    margin-top: clamp(48px, 6vw, 72px);
   }
   @media (max-width: 767px) {
     .about-grid {

@@ -3,15 +3,14 @@ import {
   expect,
   expectScrolledTo,
   faintElements,
+  NAV_SECTIONS,
   SECTION_IDS,
-  type SectionId,
   scrollThroughPage,
   test,
 } from './fixtures';
 
 const FEATURED_COUNT = 6;
-const OTHER_COUNT = 11;
-const NAV_SECTIONS: readonly SectionId[] = SECTION_IDS.filter((id) => id !== 'top');
+const OTHER_COUNT = 12;
 
 async function openOtherProjects(page: Page): Promise<void> {
   const toggle = page.locator('#othersToggle');
@@ -20,10 +19,11 @@ async function openOtherProjects(page: Page): Promise<void> {
 }
 
 test.describe('page structure', () => {
-  test('has one h1 and all six sections', async ({ page }) => {
+  test('has one h1 and every section in order', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('h1')).toHaveCount(1);
-    for (const id of SECTION_IDS) await expect(page.locator(`section#${id}`)).toHaveCount(1);
+    const ids = await page.locator('main > section').evaluateAll((all) => all.map((s) => s.id));
+    expect(ids).toEqual([...SECTION_IDS]);
   });
 
   test('ships the Toptal verification anchor in the static HTML', async ({ request }) => {
@@ -38,6 +38,10 @@ test.describe('page structure', () => {
     const person = JSON.parse(raw ?? '');
     expect(person['@type']).toBe('Person');
     expect(person.name).toBe('Guilherme Passos');
+    // sameAs may only list the owner's own profiles, not generic pages about a vetting process.
+    expect(person.sameAs).toContain('https://arc.dev/@guilhermepassos744364');
+    expect(person.sameAs).not.toContain('https://www.andela.com/for-talent');
+    expect(person.sameAs).not.toContain('https://www.bairesdev.com/top-1-percent/');
   });
 
   test('serves the résumé as a PDF', async ({ request }) => {
@@ -45,9 +49,81 @@ test.describe('page structure', () => {
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('application/pdf');
   });
+
+  test('downloads the résumé from the icon beside the title', async ({ page }) => {
+    await page.goto('/');
+    const icon = page.locator('#experience .stitle').getByRole('link', { name: 'Download Resume' });
+    const [download] = await Promise.all([page.waitForEvent('download'), icon.click()]);
+    expect(download.suggestedFilename()).toBe('resume.pdf');
+  });
+});
+
+test.describe('social proof', () => {
+  const card = (page: Page, name: string) =>
+    page.locator('.project').filter({ has: page.locator('h3', { hasText: name }) });
+
+  test('keeps the gold badge for awards and links articles apart', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.badge-award')).toHaveCount(3);
+    await expect(page.locator('.pactions a[href*="linkedin.com/pulse"]')).toHaveCount(4);
+    for (const name of ['Rabit', 'Financo', 'Capy', 'Harvest']) {
+      await expect(card(page, name).locator('a[href*="linkedin.com/pulse"]')).toHaveCount(1);
+    }
+    await expect(card(page, 'Rabit').locator('.badge-award')).toHaveCount(1);
+  });
+
+  test('lists awards, quotes and articles with links that open apart', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#recognition h3 a')).toHaveCount(3);
+    await expect(page.locator('#recognition .cred')).toHaveCount(5);
+    await expect(page.locator('#recommendations figure')).toHaveCount(4);
+    await expect(page.locator('#recommendations figcaption')).toHaveCount(4);
+    await expect(page.locator('#articles h3 a')).toHaveCount(5);
+    const links = page.locator('#recognition a, #recommendations a, #articles a');
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute('href', /^https:/);
+      await expect(link).toHaveAttribute('target', '_blank');
+    }
+  });
+
+  test('the whole award card and article row are clickable', async ({ page }) => {
+    await page.goto('/');
+    for (const selector of ['#recognition .award', '#articles .article']) {
+      const box = page.locator(selector).first();
+      await box.scrollIntoViewIfNeeded();
+      const hit = await box.evaluate((el) => {
+        const { left, bottom } = el.getBoundingClientRect();
+        return document.elementFromPoint(left + 6, bottom - 6)?.closest('a')?.href ?? '';
+      });
+      expect(hit, selector).toMatch(/^https:/);
+    }
+  });
 });
 
 test.describe('navigation', () => {
+  test('sections without a link keep the previous one active, even scrolling up', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'The inline links are hidden below 768px.');
+    await page.goto('/');
+    const active = page.locator('.nav-link.is-active');
+    const steps = [
+      ['contact', null],
+      ['articles', 'skills'],
+      ['recommendations', 'experience'],
+      ['recognition', 'projects'],
+    ] as const;
+    for (const [section, link] of steps) {
+      await page.locator(`#${section}`).evaluate((el) => {
+        const { top, height } = el.getBoundingClientRect();
+        window.scrollTo({ top: scrollY + top + height / 2 - innerHeight / 2 });
+      });
+      if (link) await expect(active).toHaveAttribute('data-target', link);
+      else await expect(active).toHaveCount(0);
+    }
+  });
+
   test('desktop nav links scroll to their sections', async ({ page, isMobile }) => {
     test.skip(isMobile, 'The inline links are hidden below 768px.');
     await page.goto('/');
@@ -164,6 +240,10 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('h1')).toBeVisible();
     for (const heading of await page.locator('main h2').all()) await expect(heading).toBeVisible();
 
+    for (const text of await page.locator('.award, .quote, .article').all()) {
+      await expect(text).toBeVisible();
+    }
+
     const names = page.locator('.project h3');
     await expect(names).toHaveCount(FEATURED_COUNT + OTHER_COUNT);
     for (const name of await names.all()) await expect(name).toBeVisible();
@@ -192,5 +272,29 @@ test.describe('legacy and unknown routes', () => {
     const response = await page.goto('/no-such-page');
     expect(response?.status()).toBe(404);
     await expect(page.locator('h1')).toHaveText('Page not found');
+  });
+});
+
+test.describe('magnetic buttons', () => {
+  test('finish fading in when the pointer leaves mid-reveal', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'The magnetic pull only runs with a fine pointer.');
+    await page.goto('/');
+    await page.waitForFunction(() => window.__motionReady === true);
+    const button = page.locator('.resume-cta a');
+    // Wait for the reveal to start, then cross the button before the 1s fade can end.
+    await button.evaluate((el) => {
+      window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight / 2 });
+      return new Promise<void>((resolve) => {
+        const poll = (): void => {
+          if (Number(getComputedStyle(el).opacity) > 0.05) {
+            el.dispatchEvent(new PointerEvent('pointermove', { clientX: 0, clientY: 0 }));
+            el.dispatchEvent(new PointerEvent('pointerleave'));
+            resolve();
+          } else requestAnimationFrame(poll);
+        };
+        poll();
+      });
+    });
+    await expect(button).toHaveCSS('opacity', '1');
   });
 });

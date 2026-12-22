@@ -2,14 +2,21 @@
 import SectionTitle from '~/components/ui/SectionTitle.astro';
 import { site } from '~/content/site';
 import { skillCategories } from '~/content/skills';
+import type { SkillCategory } from '~/content/types';
+import { splitColumns } from '~/lib/columns';
 import SkillCard from './SkillCard.astro';
+
+// A card's title and padding take about as much height as six chips.
+const columns = splitColumns<SkillCategory>(skillCategories, ({ items }) => items.length + 6);
 ---
 
 <section class="section" id="skills" aria-labelledby="skills-title">
   <div class="wrap">
     <SectionTitle id="skills" title={site.skills.title} subtitle={site.skills.subtitle} />
     <div class="sgrid">
-      {skillCategories.map((category) => <SkillCard category={category} />)}
+      {columns.map((categories) => (
+        <div class="scol">{categories.map((category) => <SkillCard category={category} />)}</div>
+      ))}
     </div>
   </div>
 </section>
@@ -20,6 +27,11 @@ import SkillCard from './SkillCard.astro';
     grid-template-columns: 1fr 1fr;
     gap: 24px;
     align-items: start;
+  }
+  .scol {
+    display: grid;
+    gap: 24px;
+    min-width: 0;
   }
   @media (max-width: 767px) {
     .sgrid {

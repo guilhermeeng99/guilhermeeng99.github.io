@@ -1,5 +1,6 @@
 import bluBiImage from '~/assets/images/projects/blu_bi_preview.webp';
 import boozeImage from '~/assets/images/projects/booze_preview.webp';
+import breathbarImage from '~/assets/images/projects/breathbar_preview.webp';
 import capyImage from '~/assets/images/projects/capy_preview.webp';
 import cupsImage from '~/assets/images/projects/cups_preview.webp';
 import dropImage from '~/assets/images/projects/drop_preview.webp';
@@ -16,7 +17,7 @@ import rabitImage from '~/assets/images/projects/rabit_preview.webp';
 import toolzyImage from '~/assets/images/projects/toolzy_preview.webp';
 import vdxImage from '~/assets/images/projects/vdx_preview.webp';
 import { site } from './site';
-import type { Company, Project } from './types';
+import type { Award, Company, Project } from './types';
 
 // Every project links to its company site, exactly like the Flutter ProjectCompany enum.
 const bluStudios = { name: 'Blu Studios', url: 'https://blury.studio/' } as const satisfies Company;
@@ -35,6 +36,9 @@ const magicSort = {
   metric: '1M+',
   award: {
     label: 'Indie Games Accelerator',
+    title: 'Indie Games Accelerator',
+    year: 2024,
+    summary: 'Blu Studios was one of 60 studios worldwide in the 2024 class.',
     url: 'https://android-developers.googleblog.com/2024/03/meet-class-of-2024-for-google-play-indie-games-accelerator.html',
   },
   company: bluStudios,
@@ -55,6 +59,9 @@ const rabit = {
   metric: '5M+',
   award: {
     label: 'Google Play Best',
+    title: "Google Play's Best of 2021",
+    year: 2021,
+    summary: 'A winner in the Best Everyday Essentials category.',
     url: 'https://blog.google/products-and-platforms/platforms/google-play/google-plays-best-of-2021/',
   },
   company: bluStudios,
@@ -72,10 +79,6 @@ const financo = {
   image: financoImage,
   imageAlt: site.a11y.projectImageAlt('Financo'),
   featured: true,
-  award: {
-    label: 'Built Like Production',
-    url: 'https://www.linkedin.com/pulse/how-i-build-side-projects-like-production-software-guilherme-passos-abq9f/',
-  },
   downloadLink: 'https://github.com/guilhermeeng99/financo',
 } as const satisfies Project;
 
@@ -90,10 +93,6 @@ const capy = {
   image: capyImage,
   imageAlt: site.a11y.projectImageAlt('Capy'),
   featured: true,
-  award: {
-    label: 'Useful AI, Not Demos',
-    url: 'https://www.linkedin.com/pulse/adding-ai-app-easy-making-useful-hard-part-guilherme-passos-kndgf/',
-  },
   company: bluStudios,
   downloadLink: 'https://appmagic.rocks/iphone/capy-self-care-pet/6739744609',
 } as const satisfies Project;
@@ -141,6 +140,9 @@ const farmVsAliens = {
   featured: false,
   award: {
     label: 'Indie Games Fund',
+    title: 'Indie Games Fund',
+    year: 2023,
+    summary: 'One of 10 Latin American studios sharing $2 million in equity-free funding.',
     url: 'https://blog.google/products-and-platforms/platforms/google-play/10-studios-selected-for-google-plays-2023-indie-games-fund/',
   },
   company: bluStudios,
@@ -173,6 +175,20 @@ const parrot = {
   imageAlt: site.a11y.projectImageAlt('Parrot'),
   featured: false,
   downloadLink: 'https://guilhermeeng99.github.io/parrot/',
+} as const satisfies Project;
+
+const breathbar = {
+  id: 'breathbar',
+  name: 'Breathbar',
+  description:
+    'Open-source macOS menu bar app that tells you, in plain words, why your Mac is slow and when your disk is about to fill up. It reads memory pressure, processor, heat and storage, names the app to blame, and stays quiet until something matters. No account, no telemetry, and no fake "free up RAM" button.',
+  details:
+    'Built with Tauri 2, where a Rust core owns everything that runs all the time (sampling, health engine, menu bar item, notifications) and a React 19 panel renders only while it is visible. The health engine is pure, unit-tested Rust that turns kernel memory pressure, swap, CPU, thermal state and free disk space into one of three verdicts: All good, Under strain or Critical. Helper processes are grouped under the app they belong to, so dozens of Chrome Helpers read as one name you know. A forecast estimates how many days are left before the disk is full, and a background scanner shows what takes up the space without deleting anything. Native macOS work goes through objc2 with no Swift: a non-activating NSPanel, launch at login, and quitting an app from the panel behind a deny-list. Available in English and Brazilian Portuguese, developed spec-first with recorded architecture decisions, and shipped through GitHub Actions with signed in-app updates.',
+  technologies: ['Tauri 2', 'Rust', 'React', 'TypeScript', 'Tailwind CSS'],
+  image: breathbarImage,
+  imageAlt: site.a11y.projectImageAlt('Breathbar'),
+  featured: false,
+  downloadLink: 'https://guilhermeeng99.github.io/breathbar/',
 } as const satisfies Project;
 
 const toolzy = {
@@ -231,10 +247,6 @@ const harvest = {
   image: harvestImage,
   imageAlt: site.a11y.projectImageAlt('Harvest'),
   featured: false,
-  award: {
-    label: 'Production-Ready App 24-Hours-AI',
-    url: 'https://www.linkedin.com/pulse/i-built-production-ready-app-24-hours-using-ai-heres-what-passos-e6fcf/',
-  },
   downloadLink: 'https://guilhermeeng99.github.io/harvest/',
 } as const satisfies Project;
 
@@ -313,6 +325,7 @@ export const otherProjects = [
   farmVsAliens,
   mia,
   parrot,
+  breathbar,
   toolzy,
   investanco,
   vdx,
@@ -323,5 +336,12 @@ export const otherProjects = [
   neverHaveIEverX,
 ] as const satisfies readonly Project[];
 
-/** All 17 projects: featured first, then the others. */
+/** All 18 projects: featured first, then the others. */
 export const projects: readonly Project[] = [...featuredProjects, ...otherProjects];
+
+type AwardedProject = Project & { readonly award: Award };
+
+/** Projects with a real award, newest first: the Recognition section reads them from here. */
+export const awardedProjects = projects
+  .filter((project): project is AwardedProject => project.award !== undefined)
+  .sort((a, b) => b.award.year - a.award.year);

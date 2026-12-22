@@ -2,7 +2,8 @@
    Two inputs drive every color on the page: --paper (Gelo off-white) and --ink (Preto quente).
    Light theme = ink on paper; dark theme = paper on ink (inverted). Every neutral is a
    color-mix() step between --fg and --bg so the pair stays coherent. No gradients or glows; the
-   project images carry the color, and gold is the single accent, reserved for awards. */
+   project images carry the color, and gold is the single accent, reserved for awards. The only
+   other colors are the platforms' own, inside the credential logos in Recognition. */
 :root {
   --paper: #eff1ee;
   --ink: #161412;
@@ -37,6 +38,12 @@
   --gold-bright: #efe0b6;
   --gold-star: #b38b2f;
   --gold-star-hover: #8a6a1f;
+
+  /* third-party brand colors, only for the logo discs in CredentialBadge */
+  --brand-toptal: #183a9e;
+  --brand-remotely: #14151f;
+  --brand-andela: #132128;
+  --brand-bairesdev: #f66135;
 }
 
 /* semantic tokens: light */
