@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { resumeJump } from '../nav';
 import { initCounters, restoreCounters } from './counters';
 import { initHero } from './hero';
 import { initLenis } from './lenis';
@@ -79,6 +80,7 @@ export async function startMotion(): Promise<void> {
   await fontsSettled();
   // The head failsafe already revealed everything; animating it now would make it flash.
   if (!root.classList.contains('motion')) return;
+  ScrollTrigger.addEventListener('refresh', resumeJump);
   try {
     runModules();
     window.__motionReady = true;

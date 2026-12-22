@@ -8,6 +8,8 @@ type MenuOpenHook = (links: HTMLElement[]) => void;
 const SCROLLED_AT = 16;
 /** Small breathing room above a section's title when jumping to it. */
 const SECTION_GAP = 8;
+/** Longer than any jump takes, so an old one is never resumed. */
+const JUMP_MS = 2000;
 /** Section id to the nav link it lights up: sections without a link use the one before them. */
 const ACTIVE_LINK: Readonly<Record<'top' | SectionId, 'top' | NavSectionId>> = {
   top: 'top',
@@ -23,6 +25,8 @@ const ACTIVE_LINK: Readonly<Record<'top' | SectionId, 'top' | NavSectionId>> = {
 
 let scroller: Scroller | null = null;
 let onMenuOpen: MenuOpenHook | null = null;
+/** The jump in progress, until the visitor scrolls or clicks something else. */
+let jump: { id: string; startedAt: number } | null = null;
 
 export function registerScroller(fn: Scroller): void {
   scroller = fn;
@@ -47,6 +51,29 @@ function goTo(id: string): void {
   else window.scrollTo({ top: y, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 }
 
+/**
+ * Finishes a jump that was cut short. ScrollTrigger puts the page back where it was whenever it
+ * measures the layout, which stops a scroll started before the motion layer was ready.
+ */
+export function resumeJump(): void {
+  const resume = (): void => {
+    if (!jump || performance.now() - jump.startedAt > JUMP_MS) return;
+    goTo(jump.id);
+  };
+  // Two frames: Chrome drops a smooth scroll started in the same frame another one was stopped.
+  requestAnimationFrame(() => requestAnimationFrame(resume));
+}
+
+/** The visitor's own input always wins over a jump. */
+function initJumpCancel(): void {
+  const cancel = (): void => {
+    jump = null;
+  };
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+    window.addEventListener(type, cancel, { passive: true, capture: true });
+  }
+}
+
 function initAnchors(closeMenu: () => void): void {
   document.addEventListener('click', (event) => {
     const link = (event.target as Element | null)?.closest<HTMLElement>('[data-target]');
@@ -56,6 +83,7 @@ function initAnchors(closeMenu: () => void): void {
     // On other pages the sections live on the home page: let the link navigate there.
     if (!document.getElementById(id)) return;
     event.preventDefault();
+    jump = { id, startedAt: performance.now() };
     goTo(id);
     const url = id === 'top' ? location.pathname + location.search : `#${id}`;
     history.replaceState(null, '', url);
@@ -135,5 +163,6 @@ export function initNav(): void {
   const mobileMenu = initMobileMenu(button, menu);
   initScrollState(nav);
   initActiveLink();
+  initJumpCancel();
   initAnchors(mobileMenu.close);
 }
