@@ -223,6 +223,12 @@ export const site = {
     notice: 'AI answers can be wrong. Questions are processed by Cloudflare.',
     failure: "I'm offline right now. You can email Guilherme instead.",
     failureAction: 'Send an email',
+    notes: [
+      'Projects with AI features, and what runs them: Financo (Gemini on Vertex AI), Capy (OpenAI APIs), Movement Challenge App (Gemini), MIA (whisper.cpp, speech to text), Parrot (a local voice cloning model whose name the site does not give), Toolzy (whisper.cpp, speech to text).',
+      'Harvest has no AI feature. AI only helped to build it.',
+      'Contract, freelance and self-employed work is not permanent employment. His current work at 66degrees is a contract, not a permanent job.',
+      'His first job as a developer was at VX Case. The earlier one, at TECALL, was in IT support.',
+    ],
   },
   notFound: {
     title: `Page not found | ${owner}`,

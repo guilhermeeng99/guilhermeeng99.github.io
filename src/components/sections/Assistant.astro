@@ -45,7 +45,7 @@ const MAX_QUESTION = 500;
             </button>
           </header>
           <div class="log" data-log data-scrolls role="log" aria-label={assistant.conversation} tabindex="0">
-            <p class="msg msg-assistant"><span class="sr-only">{assistant.speakers.brain}</span>{' '}{assistant.greeting}</p>
+            <p class="msg msg-assistant"><span class="sr-only">{`${assistant.speakers.brain} `}</span>{assistant.greeting}</p>
             <ul class="suggestions" data-suggestions aria-label={assistant.suggestionsLabel}>
               {assistant.suggestions.map((question) => (
                 <li>
@@ -73,7 +73,7 @@ const MAX_QUESTION = 500;
         </div>
         <template data-failure>
           <p class="msg msg-failure">
-            <span class="sr-only">{assistant.speakers.brain}</span>{' '}{assistant.failure}{' '}<a href={email.url}>{assistant.failureAction}</a>
+            <span class="sr-only">{`${assistant.speakers.brain} `}</span>{assistant.failure}{' '}<a href={email.url}>{assistant.failureAction}</a>
           </p>
         </template>
       </dialog>
@@ -236,7 +236,7 @@ const MAX_QUESTION = 500;
     white-space: normal;
     color: var(--text-2);
   }
-  .log :global(.msg-failure a) {
+  .log :global(.msg a) {
     color: var(--fg);
     text-decoration: underline;
     text-underline-offset: 3px;
