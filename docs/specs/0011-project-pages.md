@@ -1,6 +1,6 @@
 # 0011 — Project pages
 
-**Status:** in-progress
+**Status:** shipped
 **Date:** 2026-12-22
 
 ## Context
@@ -35,7 +35,7 @@ Each project card carries a description, buttons and a "What I did in this proje
 - [x] Project pages
 - [x] Tests and docs
 - [x] Previous / next and the "More projects" strip
-- [ ] Linux visual baselines, including the new page
+- [x] Linux visual baselines, including the new page
 
 ## Verification
 
@@ -43,4 +43,4 @@ Each project card carries a description, buttons and a "What I did in this proje
 - [x] E2E: the whole card opens the page, all 18 pages exist, links, no JavaScript
 - [x] Manual: 390 / 768 / 1440 in light and dark, no sideways scroll
 - [x] Lighthouse thresholds pass on a project page
-- [ ] Linux visual baselines refreshed
+- [x] Linux visual baselines refreshed

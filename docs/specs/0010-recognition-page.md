@@ -1,6 +1,6 @@
 # 0010 — Recognition page
 
-**Status:** in-progress
+**Status:** shipped
 **Date:** 2026-12-22
 
 ## Context
@@ -31,7 +31,7 @@
 - [x] About and Recognition on the home page
 - [x] Recognition page and nav
 - [x] Tests and docs
-- [ ] Linux visual baselines, including the new page
+- [x] Linux visual baselines, including the new page
 
 ## Verification
 
@@ -39,4 +39,4 @@
 - [x] E2E: verifications in About, three awards with images, button and cards open the page, nav leads back to the sections, everything visible without JavaScript
 - [x] Manual: 390 / 768 / 1440 in light and dark, no sideways scroll
 - [x] Lighthouse thresholds pass on both pages
-- [ ] Linux visual baselines refreshed
+- [x] Linux visual baselines refreshed
