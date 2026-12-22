@@ -7,7 +7,8 @@ export const ICON_PATHS = {
   arrowLeft: '<path d="M20 12H5M11 6l-6 6 6 6"/>',
   arrowRight: '<path d="M4 12h15M13 6l6 6-6 6"/>',
   chevronDown: '<path d="m6 9 6 6 6-6"/>',
-  arrowDown: '<path d="M12 4v15M6 13l6 6 6-6"/>',
+  // Two separate paths: the hero's scroll cue lights them one after the other.
+  chevronsDown: '<path d="m5 5 7 7 7-7"/><path d="m5 12 7 7 7-7"/>',
   download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
