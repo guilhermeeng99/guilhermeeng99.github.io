@@ -1,4 +1,5 @@
 ---
+import CredentialList from '~/components/ui/CredentialList.astro';
 import SectionTitle from '~/components/ui/SectionTitle.astro';
 import StatCard from '~/components/ui/StatCard.astro';
 import { site } from '~/content/site';
@@ -16,6 +17,9 @@ const { about } = site;
       <ul class="stats">
         {about.stats.map((stat) => <StatCard stat={stat} />)}
       </ul>
+    </div>
+    <div class="about-creds">
+      <CredentialList />
     </div>
   </div>
 </section>
@@ -43,6 +47,9 @@ const { about } = site;
   .stats {
     display: grid;
     gap: 12px;
+  }
+  .about-creds {
+    margin-top: clamp(48px, 6vw, 72px);
   }
   @media (max-width: 767px) {
     .about-grid {

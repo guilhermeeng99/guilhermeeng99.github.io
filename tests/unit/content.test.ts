@@ -6,8 +6,10 @@ import { awardedProjects, featuredProjects, otherProjects, projects } from '~/co
 import { recommendations } from '~/content/recommendations';
 import { site } from '~/content/site';
 import { skillCategories } from '~/content/skills';
+import type { ProjectLinkKind } from '~/content/types';
 import { collectLinks, collectStrings, isAllowedLink } from '~/lib/content-rules';
 import { parseCount } from '~/lib/count';
+import { projectPath } from '~/lib/project-path';
 
 const allContent = {
   site,
@@ -113,6 +115,29 @@ describe('projects', () => {
       expect(project.imageAlt, project.id).toContain(project.name);
     }
   });
+
+  it('have a page of their own, with something to tell', () => {
+    expect(new Set(projects.map(({ id }) => projectPath(id))).size).toBe(projects.length);
+    for (const { id, details } of projects) {
+      expect(details.length, id).toBeGreaterThan(0);
+      for (const point of details) expect(point, id).toMatch(/\.$/);
+    }
+  });
+
+  it('link each kind to its own host, once', () => {
+    const hosts: Partial<Record<ProjectLinkKind, string>> = {
+      googlePlay: 'https://play.google.com/store/apps/details?id=',
+      appStore: 'https://apps.apple.com/',
+      github: 'https://github.com/guilhermeeng99/',
+      appMagic: 'https://appmagic.rocks/',
+    };
+    for (const { id, links } of projects) {
+      expect(new Set(links.map(({ kind }) => kind)).size, id).toBe(links.length);
+      for (const { kind, url } of links) {
+        expect(url.startsWith(hosts[kind] ?? 'https://'), `${id} ${kind}`).toBe(true);
+      }
+    }
+  });
 });
 
 describe('awards', () => {
@@ -122,6 +147,15 @@ describe('awards', () => {
       ['farm_vs_aliens', 2023],
       ['rabit', 2021],
     ]);
+  });
+
+  it('are told in full on the Recognition page', () => {
+    for (const { id, award } of awardedProjects) {
+      expect(award.details.length, id).toBeGreaterThan(0);
+      for (const text of [...award.details, award.contribution, award.imageAlt]) {
+        expect(text.trim(), id).not.toBe('');
+      }
+    }
   });
 });
 
@@ -142,7 +176,8 @@ describe('articles', () => {
 describe('recommendations', () => {
   it('say who is speaking and how they worked together', () => {
     expect(recommendations).toHaveLength(4);
-    for (const { name, role, relationship, quote } of recommendations) {
+    for (const { name, url, role, relationship, quote } of recommendations) {
+      expect(url, name).toMatch(/^https:\/\/www\.linkedin\.com\/in\/[\w-]+\/$/);
       for (const text of [name, role, relationship, quote]) expect(text.trim(), name).not.toBe('');
     }
   });

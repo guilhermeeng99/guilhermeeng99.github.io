@@ -53,7 +53,7 @@ Page order: Hero, About, Projects, **Recognition**, Resume, **Recommendations**,
 **Trade-offs**
 
 - Article covers were rejected: four repeat the project images already on the page, and the fifth shows someone else's book cover.
-- No photos of the people quoted: heavier, and one more thing to ask permission for.
+- No photos of the people quoted: heavier, and one more thing to ask permission for. Reversed by the owner on 2026-12-22: each quote now has a small photo and the name links to the person's LinkedIn.
 - The Accelerator page names only the studio, so that card's sentence credits Blu Studios and shows Magic Sort as the related project.
 - Content is static. Reading LinkedIn at build time needs a login and would break.
 
@@ -77,4 +77,5 @@ Page order: Hero, About, Projects, **Recognition**, Resume, **Recommendations**,
 - [x] Lighthouse thresholds still pass (`npm run lhci`)
 - [x] Linux visual baselines refreshed
 - [x] Owner confirmed that Giovani, Guilherme Gurgel, Adam and Alika are fine with being quoted (2026-12-22)
+- [x] Daniel Jorge, who replaced Guilherme Gurgel at the owner's request, is fine with being quoted (2026-12-22)
 - [x] CI: `.github/workflows/deploy.yml` passes on the branch

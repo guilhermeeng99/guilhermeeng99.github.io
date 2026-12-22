@@ -6,12 +6,12 @@ Showcases my work as a Senior Software Engineer building Flutter, mobile, and fu
 
 ## What it is
 
-A single static page, fully rendered at build time, so every word is in the HTML (readable by search engines, link previews, and visitors with JavaScript off).
+A static site (one main page plus `/recognition/` and a page per project), fully rendered at build time, so every word is in the HTML (readable by search engines, link previews, and visitors with JavaScript off).
 
 * **Hero**: name, role, description, and CTAs that scroll to Projects or Contact.
-* **About**: bio and animated stat cards.
-* **Projects**: 6 featured projects plus 12 more behind "Other Projects", each with metrics, awards, store links, and an expandable "What I did in this project".
-* **Recognition**: three Google Play awards and programs, plus Toptal / Arc / Remotely / Andela / BairesDev verifications.
+* **About**: bio, animated stat cards, and Toptal / Arc / Remotely / Andela / BairesDev verifications.
+* **Projects**: 6 featured projects plus 12 more behind "Other Projects", each opening a page of its own with the full description, what I did, store and source links, awards and articles.
+* **Recognition**: three Google Play awards and programs, with a page of their own at `/recognition/`.
 * **Resume**: experience and education timelines, plus a résumé download at [`/resume.pdf`](public/resume.pdf).
 * **Recommendations**: short quotes from people I worked with.
 * **Skills**: eight skill categories as chips.
@@ -61,12 +61,12 @@ npm run dev     # http://localhost:4321
 
 ```
 src/
-├── pages/        # index.astro, 404.astro, site.webmanifest.ts (generated manifest)
+├── pages/        # index.astro, recognition.astro, projects/[slug].astro, 404.astro, site.webmanifest.ts (generated manifest)
 ├── layouts/      # BaseLayout.astro (head, SEO, pre-paint scripts)
 ├── content/      # all copy and data, typed
 ├── components/   # ui/ building blocks and sections/
 ├── styles/       # tokens.css (colors, type, spacing) and global.css
-├── scripts/      # theme, nav, expanders; motion/ is a lazy chunk
+├── scripts/      # theme, nav, expanders, strip; motion/ is a lazy chunk
 ├── lib/          # pure helpers covered by unit tests
 └── assets/       # images and fonts
 public/           # résumé, icons, robots.txt, OG image
@@ -99,7 +99,7 @@ A manual run with `update_snapshots=true` regenerates the Linux visual baselines
 * **Palette**: two colors drive everything, Gelo `#EFF1EE` (off-white) and Preto quente `#161412` (warm near-black). Neutrals are mixed from that pair. There are no gradients. Color comes from the project images plus one accent, champagne gold, reserved for awards. The site always opens in the light theme; dark is the inverted pair, one toggle away, and remembered.
 * **Type**: Space Grotesk for display, Inter for body, JetBrains Mono for labels.
 * **Motion**: masked title reveals, count-up stats, decoding mono labels, image curtains with parallax, a scroll-drawn timeline, letter-roll hovers, magnetic buttons, card tilt, and smooth scroll. Pointer effects only run on devices with a fine pointer.
-* **Accessibility**: with reduced motion turned on, nothing animates and the motion code is never downloaded. If the motion layer fails or is slow, a failsafe shows everything within 3 seconds. Collapsed panels stay reachable without JavaScript, contrast meets WCAG AA in both themes, and the menu supports keyboard and Escape.
+* **Accessibility**: with reduced motion turned on, nothing animates and the motion code is never downloaded. If the motion layer fails or is slow, a failsafe shows everything within 3 seconds. "Other Projects" stays reachable without JavaScript, contrast meets WCAG AA in both themes, and the menu supports keyboard and Escape.
 
 ## Conventions and specs
 

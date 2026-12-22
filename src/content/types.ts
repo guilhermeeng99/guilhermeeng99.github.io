@@ -52,6 +52,14 @@ export interface Award {
   readonly year: number;
   /** What was won, matching what the awarding page says. */
   readonly summary: string;
+  /** Paragraphs for the Recognition page. Program facts match the official announcement. */
+  readonly details: readonly string[];
+  /** The owner's part in the awarded project. */
+  readonly contribution: string;
+  /** Art from the official announcement. */
+  readonly image: ImageMetadata;
+  readonly imageAlt: string;
+  /** The official announcement. */
   readonly url: string;
 }
 
@@ -63,12 +71,15 @@ export interface Article {
   /** Month and year, e.g. "Apr 2026". */
   readonly published: string;
   readonly readingMinutes: number;
-  /** Project the article is about; its card then links to the article. */
+  /** Project the article is about; its page then links to the article. */
   readonly projectId?: string;
 }
 
 export interface Recommendation {
   readonly name: string;
+  /** LinkedIn profile. */
+  readonly url: string;
+  readonly photo: ImageMetadata;
   readonly role: string;
   /** How they worked with the owner, so readers can tell a manager from a peer. */
   readonly relationship: string;
@@ -76,12 +87,27 @@ export interface Recommendation {
   readonly quote: string;
 }
 
+export type ProjectLinkKind =
+  | 'googlePlay'
+  | 'appStore'
+  | 'website'
+  | 'github'
+  | 'apk'
+  /** Third-party download estimates, for games that left the stores or never published numbers. */
+  | 'appMagic';
+
+export interface ProjectLink {
+  readonly kind: ProjectLinkKind;
+  readonly url: string;
+}
+
 export interface Project {
   /** Stable slug: used for element ids and asserted by the content tests. */
   readonly id: string;
   readonly name: string;
   readonly description: string;
-  readonly details: string;
+  /** What the owner did, one point per item. Shown on the project's page. */
+  readonly details: readonly string[];
   readonly technologies: readonly string[];
   readonly image: ImageMetadata;
   readonly imageAlt: string;
@@ -89,8 +115,8 @@ export interface Project {
   readonly metric?: string;
   readonly award?: Award;
   readonly company?: Company;
-  /** Store page, repo or project site. */
-  readonly downloadLink?: string;
+  /** Shown on the project's page in this order; empty when nothing public is left. */
+  readonly links: readonly ProjectLink[];
   /** CSS object-position inside the uniform frame, when the default center crops badly. */
   readonly focus?: string;
   /** "contain" letterboxes images that must not be cropped. */
@@ -164,6 +190,7 @@ export interface SiteContent {
     readonly openMenu: string;
     readonly toggleTheme: string;
     readonly logoHome: string;
+    readonly logoToHome: string;
     readonly backToTop: string;
     readonly introduction: string;
     readonly scrollTo: (label: string) => string;
@@ -184,13 +211,35 @@ export interface SiteContent {
     readonly stats: readonly Stat[];
   };
   readonly projects: SectionHeader & {
-    readonly details: string;
     readonly otherToggle: string;
-    readonly viewOnStore: string;
-    readonly readArticle: string;
     readonly downloads: string;
+    readonly pageTitle: (name: string) => string;
+    readonly back: string;
+    readonly pagerNav: string;
+    readonly previous: (name: string) => string;
+    readonly next: (name: string) => string;
+    readonly more: string;
+    readonly scrollBack: string;
+    readonly scrollForward: string;
+    readonly details: string;
+    readonly technologies: string;
+    readonly award: string;
+    readonly article: string;
+    readonly links: Readonly<Record<ProjectLinkKind, string>>;
   };
-  readonly recognition: SectionHeader & { readonly credentials: readonly Credential[] };
+  /** Platform verifications, shown in About and on the Recognition page. */
+  readonly credentials: readonly Credential[];
+  readonly recognition: SectionHeader & {
+    readonly seeAll: string;
+    readonly url: string;
+    readonly pageTitle: string;
+    readonly pageDescription: string;
+    readonly back: string;
+    readonly contribution: string;
+    readonly announcement: string;
+    readonly credentialsTitle: string;
+    readonly credentialsSubtitle: string;
+  };
   readonly resume: SectionHeader & {
     readonly experienceTitle: string;
     readonly educationTitle: string;

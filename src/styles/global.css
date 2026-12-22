@@ -177,7 +177,6 @@ svg {
 /* ---------- no-JS baseline ----------
    Collapsible content ships expanded so it is crawlable and reachable without JavaScript.
    It only collapses once the head script has proved JS runs (html.js). */
-html.js .details:not(.is-open) .details-panel,
 html.js .others:not(.is-open) {
   height: 0;
   overflow: hidden;

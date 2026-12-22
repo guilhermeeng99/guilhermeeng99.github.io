@@ -12,7 +12,7 @@ Living document for active and planned work on the portfolio. Updated as scope s
 
 ## Now (in flight)
 
-* Nothing in flight.
+Nothing in flight.
 
 ---
 
@@ -29,12 +29,13 @@ Living document for active and planned work on the portfolio. Updated as scope s
 
 * **Localization beyond English**: consider PT-BR once English copy stabilizes. Would mean per-locale content modules and Astro i18n routing.
 * **CMS-driven projects**: drive the project list from a CMS or content collection so adding a project does not touch TypeScript. Trade-off: more moving parts for a list that changes a few times a year; the typed modules were chosen deliberately in [spec 0008](specs/0008-migrate-to-astro.md).
-* **Per-project case study pages**: static pages for the strongest projects (avoiding the reserved `harvest`, `mia`, `parrot`, `breathbar`, `Toolzy`, `Investanco` paths).
 
 ---
 
 ## Done (recent, newest first)
 
+* **2026-12-22**: Project pages. The home cards became a quick showcase and each project got its own page, with previous / next and a "More projects" strip. New device banners for ten projects. See [spec 0011](specs/0011-project-pages.md).
+* **2026-12-22**: Recognition page. Awards told in detail at `/recognition/`, images in the section, verifications back in About, photos in Recommendations. See [spec 0010](specs/0010-recognition-page.md).
 * **2026-12-22**: Recognition (Google Play awards and platform verifications), Recommendations and Articles sections, Skills regrouped, Breathbar added. See [spec 0009](specs/0009-social-proof.md).
 * **2026-12-21**: Migrated to Astro with the off-white redesign, released as `v2.0.0`. Flutter Web replaced by a static Astro site with the Gelo / Preto quente palette, GSAP motion, full SEO head, Actions-based Pages deploy and a test suite (Vitest, Playwright, Lighthouse CI). Live Lighthouse (mobile): 100 in every category, LCP ~1.1s, 294KB initial load vs 1.27MB. See [spec 0008](specs/0008-migrate-to-astro.md).
 * **2026-06-04**: Faster web cold load. Instant HTML splash in `web/index.html`, since removed by 0008 (no blank white frame), self-hosted + Latin-subset fonts (dropped `google_fonts`, killed the runtime `fonts.gstatic.com` fetch + FOUT), dropped `font_awesome_flutter` (only GitHub/LinkedIn marks used, now vendored SVGs via `flutter_svg`), and `--wasm` production build (skwasm with CanvasKit JS fallback). Net: cold-load transfer 2.57MB to 1.27MB, broadband first frame ~3.0s to ~2.25s. See [spec 0007](specs/0007-faster-web-load.md).

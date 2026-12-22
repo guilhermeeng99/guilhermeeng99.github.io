@@ -11,10 +11,17 @@ interface Props {
   description?: string;
   /** Pages that must stay out of search results (the 404). Also drops the canonical link. */
   noindex?: boolean;
+  /** Pages with a hero run the motion layer; the rest must never get its hidden pre-states. */
+  animated?: boolean;
 }
 
 const { seo } = site;
-const { title = seo.title, description = seo.description, noindex = false } = Astro.props;
+const {
+  title = seo.title,
+  description = seo.description,
+  noindex = false,
+  animated = false,
+} = Astro.props;
 
 // The browser chrome color follows the theme; values come from tokens.css (single source).
 const themeColors = {
@@ -43,7 +50,7 @@ const person = {
   sameAs: [
     channel('github').url,
     channel('linkedin').url,
-    ...site.recognition.credentials.filter(({ isProfile }) => isProfile).map(({ url }) => url),
+    ...site.credentials.filter(({ isProfile }) => isProfile).map(({ url }) => url),
   ],
   ...(currentRole && { worksFor: { '@type': 'Organization', name: currentRole.company } }),
 };
@@ -52,7 +59,7 @@ const personJsonLd = JSON.stringify(person).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-animated={animated}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -115,6 +122,7 @@ const personJsonLd = JSON.stringify(person).replace(/</g, '\\u003c');
       (() => {
         const root = document.documentElement;
         root.classList.add('js');
+        if (root.dataset.animated !== 'true') return;
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         root.classList.add('motion');
         setTimeout(() => {

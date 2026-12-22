@@ -2,6 +2,12 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
+      "url": [
+        "http://localhost/index.html",
+        "http://localhost/recognition/index.html",
+        "http://localhost/projects/rabit/index.html",
+        "http://localhost/404.html"
+      ],
       "numberOfRuns": 3,
       "settings": {
         "formFactor": "mobile",

@@ -52,8 +52,10 @@ function initAnchors(closeMenu: () => void): void {
     const link = (event.target as Element | null)?.closest<HTMLElement>('[data-target]');
     const id = link?.getAttribute('data-target');
     if (!id) return;
-    event.preventDefault();
     closeMenu();
+    // On other pages the sections live on the home page: let the link navigate there.
+    if (!document.getElementById(id)) return;
+    event.preventDefault();
     goTo(id);
     const url = id === 'top' ? location.pathname + location.search : `#${id}`;
     history.replaceState(null, '', url);

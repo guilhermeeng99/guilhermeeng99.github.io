@@ -38,7 +38,7 @@ export function collectStrings(content: unknown): string[] {
 const LINK_KEY = /(url|link|href)$/i;
 
 /**
- * Collects the strings stored under link-like keys (`url`, `downloadLink`, `href`, ...).
+ * Collects the strings stored under link-like keys (`url`, `href`, ...).
  *
  * @example collectLinks({ award: { url: 'https://x.dev' } }) // ['https://x.dev']
  */

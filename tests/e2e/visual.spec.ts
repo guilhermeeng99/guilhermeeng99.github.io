@@ -4,6 +4,7 @@ import { expect, test } from './fixtures';
 
 interface VisualCase {
   name: string;
+  path?: string;
   width: number;
   height: number;
   theme: Theme;
@@ -14,6 +15,22 @@ const CASES: readonly VisualCase[] = [
   { name: 'home-768-light', width: 768, height: 1024, theme: 'light' },
   { name: 'home-1440-light', width: 1440, height: 900, theme: 'light' },
   { name: 'home-1440-dark', width: 1440, height: 900, theme: 'dark' },
+  { name: 'recognition-390-light', path: '/recognition/', width: 390, height: 844, theme: 'light' },
+  {
+    name: 'recognition-1440-light',
+    path: '/recognition/',
+    width: 1440,
+    height: 900,
+    theme: 'light',
+  },
+  { name: 'project-390-light', path: '/projects/rabit/', width: 390, height: 844, theme: 'light' },
+  {
+    name: 'project-1440-light',
+    path: '/projects/rabit/',
+    width: 1440,
+    height: 900,
+    theme: 'light',
+  },
 ];
 
 // Reduced motion renders the final layout with no reveal pre-states, so shots are deterministic.
@@ -42,7 +59,7 @@ for (const visual of CASES) {
   test(visual.name, async ({ page }) => {
     await page.setViewportSize({ width: visual.width, height: visual.height });
     await seedTheme(page, visual.theme);
-    await page.goto('/', { waitUntil: 'load' });
+    await page.goto(visual.path ?? '/', { waitUntil: 'load' });
     await expect(page.locator('html')).toHaveAttribute('data-theme', visual.theme);
     await settleAssets(page);
     await expect(page).toHaveScreenshot(`${visual.name}.png`, { fullPage: true });

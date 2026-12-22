@@ -12,6 +12,9 @@ import {
 const FEATURED_COUNT = 6;
 const OTHER_COUNT = 12;
 
+const card = (page: Page, name: string) =>
+  page.locator('.project').filter({ has: page.locator('h3', { hasText: name }) });
+
 async function openOtherProjects(page: Page): Promise<void> {
   const toggle = page.locator('#othersToggle');
   await toggle.click();
@@ -59,27 +62,24 @@ test.describe('page structure', () => {
 });
 
 test.describe('social proof', () => {
-  const card = (page: Page, name: string) =>
-    page.locator('.project').filter({ has: page.locator('h3', { hasText: name }) });
-
-  test('keeps the gold badge for awards and links articles apart', async ({ page }) => {
+  test('keeps the gold badge for awards only', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.badge-award')).toHaveCount(3);
-    await expect(page.locator('.pactions a[href*="linkedin.com/pulse"]')).toHaveCount(4);
-    for (const name of ['Rabit', 'Financo', 'Capy', 'Harvest']) {
-      await expect(card(page, name).locator('a[href*="linkedin.com/pulse"]')).toHaveCount(1);
-    }
     await expect(card(page, 'Rabit').locator('.badge-award')).toHaveCount(1);
   });
 
   test('lists awards, quotes and articles with links that open apart', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('#recognition h3 a')).toHaveCount(3);
-    await expect(page.locator('#recognition .cred')).toHaveCount(5);
+    await expect(page.locator('#recognition .award img')).toHaveCount(3);
+    await expect(page.locator('#about .cred')).toHaveCount(5);
     await expect(page.locator('#recommendations figure')).toHaveCount(4);
-    await expect(page.locator('#recommendations figcaption')).toHaveCount(4);
+    await expect(page.locator('#recommendations .quote-photo')).toHaveCount(4);
+    await expect(
+      page.locator('#recommendations figcaption a[href*="linkedin.com/in/"]'),
+    ).toHaveCount(4);
     await expect(page.locator('#articles h3 a')).toHaveCount(5);
-    const links = page.locator('#recognition a, #recommendations a, #articles a');
+    const links = page.locator('#about .cred, #recommendations a, #articles a');
     for (const link of await links.all()) {
       await expect(link).toHaveAttribute('href', /^https:/);
       await expect(link).toHaveAttribute('target', '_blank');
@@ -95,7 +95,226 @@ test.describe('social proof', () => {
         const { left, bottom } = el.getBoundingClientRect();
         return document.elementFromPoint(left + 6, bottom - 6)?.closest('a')?.href ?? '';
       });
-      expect(hit, selector).toMatch(/^https:/);
+      expect(hit, selector).toMatch(/^https?:/);
+    }
+  });
+});
+
+test.describe('recognition page', () => {
+  test('opens from the button and from each award, at its own entry', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#recognition .awards-cta a').click();
+    await expect(page).toHaveURL(/\/recognition\/$/);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('.detail')).toHaveCount(3);
+    await expect(page.locator('.cred')).toHaveCount(5);
+
+    await page.goto('/');
+    await page.locator('#recognition h3 a').last().click();
+    await expect(page).toHaveURL(/\/recognition\/#rabit$/);
+    await expect(page.locator('#rabit h2')).toBeInViewport();
+  });
+
+  test('award images show whole, with no gap in their frame', async ({ page }) => {
+    await page.goto('/recognition/');
+    const frames = page.locator('.award-image');
+    await expect(frames).toHaveCount(3);
+    for (const frame of await frames.all()) {
+      await frame.scrollIntoViewIfNeeded();
+      const off = await frame.evaluate((el) => {
+        const img = el.querySelector('img');
+        if (!img) return null;
+        const declared = Number(img.getAttribute('width')) / Number(img.getAttribute('height'));
+        return {
+          gap: Math.round(el.clientHeight - img.clientHeight),
+          crop: Math.abs(Math.round((img.clientWidth / img.clientHeight - declared) * 20)),
+        };
+      });
+      expect(off).toEqual({ gap: 0, crop: 0 });
+    }
+  });
+
+  test('links every award to its official announcement', async ({ page }) => {
+    await page.goto('/recognition/');
+    const links = page.locator('.detail-actions a');
+    await expect(links).toHaveCount(3);
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute('href', /^https:\/\/(blog\.google|android-developers)/);
+      await expect(link).toHaveAttribute('target', '_blank');
+    }
+  });
+
+  test('nav links and logo lead back to the home page', async ({ page, isMobile }) => {
+    for (const id of ['about', 'skills'] as const) {
+      await page.goto('/recognition/');
+      if (isMobile) await page.locator('#menuBtn').click();
+      await page.locator(`${isMobile ? '#mobileMenu' : '#nav'} [data-target="${id}"]`).click();
+      await expect(page).toHaveURL(new RegExp(`/#${id}$`));
+      await expect(page.locator('#mobileMenu')).not.toHaveClass(/is-open/);
+      await expect(page.locator(`#${id}-title`)).toBeInViewport();
+    }
+    await page.goto('/recognition/');
+    await page.locator('#nav .logo').click();
+    await expect(page.locator('.hero-name')).toBeVisible();
+  });
+
+  test('never loads the motion layer or hides content', async ({ page }) => {
+    const chunks: string[] = [];
+    page.on('request', (request) => {
+      if (/motion|gsap/i.test(request.url())) chunks.push(request.url());
+    });
+    await page.goto('/recognition/');
+    await expect(page.locator('html')).not.toHaveClass(/motion/);
+    expect(await faintElements(page)).toEqual([]);
+    expect(chunks).toEqual([]);
+  });
+});
+
+test.describe('project pages', () => {
+  /** Read from the cards: the content modules import images, which Playwright cannot load. */
+  async function cardPaths(page: Page): Promise<string[]> {
+    await page.goto('/');
+    const links = page.locator('.project a');
+    return links.evaluateAll((all) => all.map((a) => a.getAttribute('href') ?? ''));
+  }
+
+  test('every card is a single link to its own page', async ({ page }) => {
+    const paths = await cardPaths(page);
+    expect(paths).toHaveLength(FEATURED_COUNT + OTHER_COUNT);
+    expect(new Set(paths).size).toBe(paths.length);
+    for (const path of paths) expect(path).toMatch(/^\/projects\/[a-z-]+\/$/);
+    await expect(page.locator('.project button')).toHaveCount(0);
+  });
+
+  test('cards are read in the order they are seen', async ({ page }) => {
+    await page.goto('/');
+    const spots = await page.locator('#projects > .wrap > .pgrid .project').evaluateAll((all) =>
+      all.map((el) => {
+        const { offsetTop, offsetLeft } = el as HTMLElement;
+        return offsetTop * 10_000 + offsetLeft;
+      }),
+    );
+    expect(spots).toEqual([...spots].sort((a, b) => a - b));
+  });
+
+  test('any part of the card opens the page', async ({ page }) => {
+    await page.goto('/');
+    const rabit = card(page, 'Rabit');
+    await rabit.scrollIntoViewIfNeeded();
+    for (const part of ['.media', '.tag', '.badge-award', '.pdesc', '.chips']) {
+      const hit = await rabit.locator(part).evaluate((el) => {
+        el.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const { left, top, width, height } = el.getBoundingClientRect();
+        const target = document.elementFromPoint(left + width / 2, top + height / 2);
+        return target?.closest('a')?.getAttribute('href');
+      });
+      expect(hit, part).toBe('/projects/rabit/');
+    }
+    // Forced: the link covers the text on purpose, which Playwright reports as an obstruction.
+    await rabit.locator('.pdesc').click({ force: true });
+    await expect(page).toHaveURL(/\/projects\/rabit\/$/);
+    await expect(page.locator('h1')).toHaveText('Rabit');
+  });
+
+  test('exist for every project and are in the sitemap', async ({ page, request }) => {
+    const sitemap = await (await request.get('/sitemap-0.xml')).text();
+    for (const path of await cardPaths(page)) {
+      expect((await request.get(path)).status(), path).toBe(200);
+      expect(sitemap).toContain(`${path}</loc>`);
+    }
+  });
+
+  test('gather the stores, the award and the article', async ({ page }) => {
+    await page.goto('/projects/rabit/');
+    const main = page.locator('main');
+    for (const host of ['play.google.com', 'apps.apple.com', 'linkedin.com/pulse']) {
+      const link = main.locator(`a[href*="${host}"]`);
+      await expect(link).toHaveCount(1);
+      await expect(link).toHaveAttribute('target', '_blank');
+    }
+    await main.locator('a[href="/recognition/#rabit"]').click();
+    await expect(page.locator('#rabit h2')).toBeInViewport();
+  });
+
+  test('lead back to the projects', async ({ page }) => {
+    await page.goto('/projects/mia/');
+    await page.locator('.back').click();
+    await expect(page).toHaveURL(/\/#projects$/);
+    await expect(page.locator('#projects-title')).toBeInViewport();
+  });
+
+  test('step through every project with the arrows and come back around', async ({ page }) => {
+    const paths = await cardPaths(page);
+    await page.goto('/projects/magic-sort/');
+    const visited: string[] = [];
+    for (let i = 0; i < paths.length; i += 1) {
+      visited.push(new URL(page.url()).pathname);
+      const from = page.url();
+      await page.locator('.pager [rel="next"]').click();
+      await expect(page).not.toHaveURL(from);
+    }
+    expect([...visited].sort()).toEqual([...paths].sort());
+    await expect(page).toHaveURL(/\/projects\/magic-sort\/$/);
+    await page.locator('.pager [rel="prev"]').click();
+    await expect(page).toHaveURL(new RegExp(`${visited.at(-1)}$`));
+  });
+
+  test('offer every other project in the strip, starting with the next', async ({ page }) => {
+    const paths = await cardPaths(page);
+    await page.goto('/projects/rabit/');
+    const links = page.locator('.strip a');
+    const hrefs = await links.evaluateAll((all) => all.map((a) => a.getAttribute('href') ?? ''));
+    expect([...hrefs, '/projects/rabit/'].sort()).toEqual([...paths].sort());
+    expect(hrefs[0]).toBe('/projects/financo/');
+    await links.last().scrollIntoViewIfNeeded();
+    await links.last().click();
+    await expect(page).toHaveURL(/\/projects\/magic-sort\/$/);
+  });
+
+  test('the strip arrows move it and stop at both ends', async ({ page, isMobile }) => {
+    await page.goto('/projects/rabit/');
+    const back = page.locator('[data-strip-step="-1"]');
+    const forward = page.locator('[data-strip-step="1"]');
+    if (isMobile) {
+      await expect(forward).toBeHidden();
+      return;
+    }
+    await expect(back).toHaveAttribute('aria-disabled', 'true');
+    await expect(forward).toHaveAttribute('aria-disabled', 'false');
+    await forward.click();
+    await expect(back).toHaveAttribute('aria-disabled', 'false');
+    await page.locator('.strip').evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
+    await expect(forward).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test('return to the same card, with "Other Projects" still open', async ({ page }) => {
+    await page.goto('/');
+    await openOtherProjects(page);
+    // The opening tween holds an inline height; a click before it ends would save a scroll position
+    // that only exists mid-animation.
+    await expect(page.locator('#others')).not.toHaveAttribute('style', /height/);
+    const toolzy = card(page, 'Toolzy');
+    await toolzy.scrollIntoViewIfNeeded();
+    await toolzy.locator('h3 a').click();
+    await expect(page.locator('h1')).toHaveText('Toolzy');
+    await page.goBack();
+    await expect(page.locator('#othersToggle')).toHaveAttribute('aria-expanded', 'true');
+    await expect(toolzy).toBeInViewport();
+
+    await page.goto('/projects/toolzy/');
+    await page.locator('.back').click();
+    await expect(page.locator('#others')).not.toHaveAttribute('inert', '');
+    await expect(page.locator('#projects-title')).toBeInViewport();
+  });
+
+  test('never hide content or scroll sideways', async ({ page }) => {
+    for (const path of await cardPaths(page)) {
+      await page.goto(path);
+      expect(await faintElements(page), path).toEqual([]);
+      const extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(extra, path).toBe(0);
     }
   });
 });
@@ -177,19 +396,6 @@ test.describe('expanders', () => {
     await expect(cards).toHaveCount(OTHER_COUNT);
     for (const card of await cards.all()) await expect(card).toBeVisible();
   });
-
-  test('every "What I did" expander opens', async ({ page }) => {
-    await page.goto('/');
-    await openOtherProjects(page);
-    const toggles = page.locator('.details-toggle');
-    await expect(toggles).toHaveCount(FEATURED_COUNT + OTHER_COUNT);
-    for (const toggle of await toggles.all()) {
-      await toggle.click();
-      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-      const panelId = await toggle.getAttribute('aria-controls');
-      await expect(page.locator(`#${panelId} p`)).toBeVisible();
-    }
-  });
 });
 
 test.describe('theme', () => {
@@ -235,7 +441,7 @@ test.describe('full motion', () => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('shows all headings, project names and details', async ({ page }) => {
+  test('shows all headings and project names', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('h1')).toBeVisible();
     for (const heading of await page.locator('main h2').all()) await expect(heading).toBeVisible();
@@ -247,10 +453,32 @@ test.describe('without JavaScript', () => {
     const names = page.locator('.project h3');
     await expect(names).toHaveCount(FEATURED_COUNT + OTHER_COUNT);
     for (const name of await names.all()) await expect(name).toBeVisible();
+  });
 
-    const details = page.locator('.details-panel p');
-    await expect(details.first()).toBeVisible();
-    await expect(details.last()).toBeVisible();
+  test('tells a project in full on its page', async ({ page }) => {
+    await page.goto('/projects/magic-sort/');
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('.points li')).toHaveCount(4);
+    for (const item of await page.locator('.points li, .links a, .proof, .strip a').all()) {
+      await expect(item).toBeVisible();
+    }
+    // The arrows need the script; the strip still scrolls on its own.
+    await expect(page.locator('.arrows')).toBeHidden();
+  });
+
+  test('tells every award on the recognition page', async ({ page }) => {
+    await page.goto('/recognition/');
+    await expect(page.locator('h1')).toBeVisible();
+    for (const [selector, count] of [
+      ['.detail', 3],
+      ['.detail-actions a', 3],
+      ['.cred', 5],
+    ] as const) {
+      const items = page.locator(selector);
+      await expect(items).toHaveCount(count);
+      for (const item of await items.all()) await expect(item).toBeVisible();
+    }
+    await expect(page.locator('#nav [data-target="about"]')).toHaveAttribute('href', '/#about');
   });
 });
 

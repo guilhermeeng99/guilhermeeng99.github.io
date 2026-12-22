@@ -1,5 +1,3 @@
-import { queryAll } from './dom';
-
 /**
  * Animates a panel's height change. Called after the open class is toggled, with the height the
  * panel had before; it must leave no inline height behind when done.
@@ -31,37 +29,56 @@ export function setOpen(wrap: HTMLElement, panel: HTMLElement, toggle: HTMLEleme
   heightTween?.(panel, fromHeight, open);
 }
 
+/** Session only: a new visit starts with the list collapsed. */
+const OTHERS_KEY = 'othersOpen';
+
+// Storage throws when the browser blocks it; the list then just starts collapsed.
+function readOthersOpen(): boolean {
+  try {
+    return sessionStorage.getItem(OTHERS_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function storeOthersOpen(open: boolean): void {
+  try {
+    sessionStorage.setItem(OTHERS_KEY, String(open));
+  } catch {}
+}
+
+/**
+ * Reopens the list for a visitor coming back from a project page, so the scroll position the
+ * browser restores still points at the same card. Scroll anchoring is off meanwhile: it would
+ * follow the section below the list as the list grows.
+ */
+function restoreOthers(others: HTMLElement, toggle: HTMLElement): void {
+  const root = document.documentElement;
+  root.style.overflowAnchor = 'none';
+  setOpen(others, others, toggle, true);
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => root.style.removeProperty('overflow-anchor'));
+  });
+}
+
 function isExpanded(toggle: HTMLElement): boolean {
   return toggle.getAttribute('aria-expanded') === 'true';
 }
 
-function initDetails(): void {
-  for (const toggle of queryAll('.details-toggle')) {
-    const wrap = toggle.parentElement;
-    const panel = wrap?.querySelector<HTMLElement>('.details-panel');
-    if (!wrap || !panel) continue;
-    panel.inert = true;
-    toggle.addEventListener('click', () => setOpen(wrap, panel, toggle, !isExpanded(toggle)));
-  }
-}
-
-function initOthers(): void {
+/**
+ * Wires the "Other Projects" toggle. The HTML ships the list expanded for no-JS visitors; this
+ * marks the collapsed one inert, or reopens it if it was open earlier in this session.
+ */
+export function initExpanders(): void {
   const toggle = document.getElementById('othersToggle');
   const others = document.getElementById('others');
   if (!toggle || !others) return;
   others.inert = true;
+  if (readOthersOpen()) restoreOthers(others, toggle);
   toggle.addEventListener('click', () => {
     const open = !isExpanded(toggle);
     if (open) onOthersOpen?.();
     setOpen(others, others, toggle, open);
+    storeOthersOpen(open);
   });
-}
-
-/**
- * Wires every "What I did in this project" toggle and the "Other Projects" toggle. The HTML
- * ships them expanded for no-JS visitors; this marks the collapsed ones inert.
- */
-export function initExpanders(): void {
-  initDetails();
-  initOthers();
 }

@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import Button from '~/components/ui/Button.astro';
 import SectionTitle from '~/components/ui/SectionTitle.astro';
 import { recommendations } from '~/content/recommendations';
@@ -12,14 +13,19 @@ const labels = site.recommendations;
     <SectionTitle id="recommendations" title={labels.title} subtitle={labels.subtitle} />
     <div class="quotes">
       {
-        recommendations.map(({ name, role, relationship, quote }) => (
+        recommendations.map(({ name, url, photo, role, relationship, quote }) => (
           <figure class="card quote" data-rise>
             <blockquote>
               <p>{`“${quote}”`}</p>
             </blockquote>
             <figcaption>
-              <span class="quote-name">{name}</span>
-              <span class="quote-role">{`${role} · ${relationship}`}</span>
+              <Image class="quote-photo" src={photo} alt="" width={48} height={48} densities={[1, 2, 3]} />
+              <div>
+                <a class="quote-name" href={url} target="_blank" rel="noopener noreferrer">
+                  {name}
+                </a>
+                <span class="quote-role">{`${role} · ${relationship}`}</span>
+              </div>
             </figcaption>
           </figure>
         ))
@@ -49,15 +55,32 @@ const labels = site.recommendations;
     font: 500 19px/1.5 var(--font-display);
     letter-spacing: -0.01em;
   }
-  .quote-name,
-  .quote-role {
-    display: block;
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .quote-photo {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    object-fit: cover;
   }
   .quote-name {
     font-size: 15px;
     font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.3s;
+  }
+  .quote-name:hover {
+    text-decoration-color: var(--fg);
   }
   .quote-role {
+    display: block;
+    margin-top: 2px;
     font-size: 13.5px;
     color: var(--muted);
   }
