@@ -12,7 +12,7 @@ Living document for active and planned work on the portfolio. Updated as scope s
 
 ## Now (in flight)
 
-* **Recognition, Recommendations and Articles**: three sections from the LinkedIn profile. See [spec 0009](specs/0009-social-proof.md).
+* Nothing in flight.
 
 ---
 
@@ -35,6 +35,7 @@ Living document for active and planned work on the portfolio. Updated as scope s
 
 ## Done (recent, newest first)
 
+* **2026-12-22**: Recognition (Google Play awards and platform verifications), Recommendations and Articles sections, Skills regrouped, Breathbar added. See [spec 0009](specs/0009-social-proof.md).
 * **2026-12-21**: Migrated to Astro with the off-white redesign, released as `v2.0.0`. Flutter Web replaced by a static Astro site with the Gelo / Preto quente palette, GSAP motion, full SEO head, Actions-based Pages deploy and a test suite (Vitest, Playwright, Lighthouse CI). Live Lighthouse (mobile): 100 in every category, LCP ~1.1s, 294KB initial load vs 1.27MB. See [spec 0008](specs/0008-migrate-to-astro.md).
 * **2026-06-04**: Faster web cold load. Instant HTML splash in `web/index.html`, since removed by 0008 (no blank white frame), self-hosted + Latin-subset fonts (dropped `google_fonts`, killed the runtime `fonts.gstatic.com` fetch + FOUT), dropped `font_awesome_flutter` (only GitHub/LinkedIn marks used, now vendored SVGs via `flutter_svg`), and `--wasm` production build (skwasm with CanvasKit JS fallback). Net: cold-load transfer 2.57MB to 1.27MB, broadband first frame ~3.0s to ~2.25s. See [spec 0007](specs/0007-faster-web-load.md).
 * **2026-06-04**: Removed Firebase + Remote Config; faster load. Deleted `firebase_core` / `firebase_analytics` / `firebase_remote_config`, the `lib/core/remote_config/` module, `AppDependencies`, and `firebase_options.dart`. Outbound URLs are now `AppConstants` constants. Loading splash floor dropped from 1800ms to 700ms and no longer blocks on a network fetch. See [spec 0006](specs/0006-remove-firebase-remote-config.md).

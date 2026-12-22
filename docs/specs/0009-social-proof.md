@@ -1,6 +1,6 @@
 # 0009 — Recognition, Recommendations and Articles
 
-**Status:** in-progress
+**Status:** shipped
 **Date:** 2026-12-22
 
 ## Context
@@ -64,8 +64,8 @@ Page order: Hero, About, Projects, **Recognition**, Resume, **Recommendations**,
 - [x] Recommendations
 - [x] Articles
 - [x] Nav highlight, e2e tests and docs
-- [ ] Run `npm run verify`: lint, type check, unit, build, e2e, Lighthouse all green
-- [ ] Verify all items in `## Verification`
+- [x] Run `npm run verify`: lint, type check, unit, build, e2e, Lighthouse all green
+- [x] Verify all items in `## Verification`
 
 ## Verification
 
@@ -75,6 +75,6 @@ Page order: Hero, About, Projects, **Recognition**, Resume, **Recommendations**,
 - [x] Manual: 390 / 768 / 1440 in light and dark, no sideways scroll, nav on one line
 - [x] Manual: quotes re-read against LinkedIn, every new link opens
 - [x] Lighthouse thresholds still pass (`npm run lhci`)
-- [ ] Linux visual baselines refreshed
+- [x] Linux visual baselines refreshed
 - [x] Owner confirmed that Giovani, Guilherme Gurgel, Adam and Alika are fine with being quoted (2026-12-22)
-- [ ] CI: `.github/workflows/deploy.yml` passes on the branch
+- [x] CI: `.github/workflows/deploy.yml` passes on the branch
