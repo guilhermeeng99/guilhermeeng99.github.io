@@ -52,7 +52,38 @@ async function settleAssets(page: Page): Promise<void> {
   await page.waitForFunction(() =>
     Array.from(document.images).every((img) => img.complete && img.naturalWidth > 0),
   );
+  // Downloaded is not drawn yet: undecoded images came out blank in a shot of a busy CI machine.
+  await page.evaluate(() => Promise.all(Array.from(document.images, (img) => img.decode())));
   await page.evaluate(() => document.fonts.ready);
+}
+
+const CHAT_CASES = CASES.filter(({ name }) => /^home-(390|1440)/.test(name)).concat({
+  name: 'home-390-dark',
+  width: 390,
+  height: 844,
+  theme: 'dark',
+});
+
+for (const { name, width, height, theme } of CHAT_CASES) {
+  const shot = name.replace('home', 'chat');
+  test(shot, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await seedTheme(page, theme);
+    await page.goto('/');
+    const chat = page.locator('#assistant');
+    // Follows the published setting, so that turning the chat off never blocks its own deploy.
+    test.skip((await chat.count()) === 0, 'The chat is off');
+    await page.route(`${await chat.getAttribute('data-endpoint')}**`, (route) =>
+      route.fulfill({
+        json: { status: 'online' },
+        headers: { 'Access-Control-Allow-Origin': '*' },
+      }),
+    );
+    await page.locator('#assistantBtn').click();
+    await expect(chat).toHaveAttribute('data-status', 'online');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(chat).toHaveScreenshot(`${shot}.png`);
+  });
 }
 
 for (const visual of CASES) {

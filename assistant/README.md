@@ -17,9 +17,15 @@ npm run dev      # Local service at http://localhost:8787, reading the local sit
 npm run deploy   # Checks, tests and publishes to Cloudflare
 ```
 
-`npm run dev` calls the real model, so it needs `npx wrangler login` and uses the free daily allowance (10,000 neurons, back at midnight UTC). Going over it returns errors, never a charge, while the account stays on the free plan.
+`npm run dev` calls the real model, so it needs `npx wrangler login` and uses the free daily allowance (10,000 neurons, see [Known limits](#known-limits) for when it comes back). Going over it returns errors, never a charge, while the account stays on the free plan.
 
 To see the chat on the local site, put `PUBLIC_ASSISTANT_URL=http://localhost:8787` in `.env.development.local` at the repository root.
+
+## Known limits
+
+- The per-minute limit is approximate and separate for each Cloudflare location.
+- Cloudflare documents that the allowance comes back at midnight UTC, but on 2026-12-23 it was still refused at 05:40 UTC (error 4006), as [others report](https://github.com/cloudflare/cloudflare-docs/issues/34137). It may come back about 24 hours after it was used.
+- A spent allowance is remembered for 10 minutes by each running copy of the service, so the window may still say "online" until the first question. That question then gets the email.
 
 ## Weekly check
 

@@ -20,7 +20,11 @@ const STATUS: Readonly<Record<Failure, number>> = {
   daily_limit: 429,
   unavailable: 503,
 };
-const DAY_MS = 86_400_000;
+/**
+ * How long to believe the allowance is still spent. Cloudflare documents a reset at midnight UTC,
+ * but in practice it came back at another time, so the service keeps checking.
+ */
+const RECHECK_MS = 600_000;
 /** For the whole question. The page gives up after 20 seconds, so stop a little before it. */
 const DEADLINE_MS = 18_000;
 
@@ -86,7 +90,7 @@ export default {
         console.error(String(error));
         return fail('unavailable', origin);
       }
-      spentUntil = (Math.floor(Date.now() / DAY_MS) + 1) * DAY_MS;
+      spentUntil = Date.now() + RECHECK_MS;
       return fail('daily_limit', origin);
     }
   },

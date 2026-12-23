@@ -5,12 +5,12 @@ const MAX_TOKENS = 500;
 /** Answers usually take 1 to 5 seconds. Past this, a second try is likelier to arrive in time. */
 const FIRST_TRY_MS = 8000;
 
-/** The day's free allowance is spent. It comes back at midnight UTC. */
+/** The free allowance is spent. */
 export class DailyLimitError extends Error {}
 
-/** Workers AI documents this case as code 3036 and does not say how the thrown error carries it. */
+/** Documented as code 3036, but it arrives as 4006, so the text counts too. */
 function isDailyLimit(error: unknown): boolean {
-  return /\b3036\b|daily free allocation/i.test(String(error));
+  return /\b(3036|4006)\b|daily free allocation/i.test(String(error));
 }
 
 /** The chat shows plain text, so leftovers of Markdown would appear as symbols. */

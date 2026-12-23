@@ -51,6 +51,7 @@ describe('askModel', () => {
 
   it.each([
     '3036: You have used up your daily free allocation of 10,000 neurons.',
+    'AiError: 4006',
     'InferenceUpstreamError: error code: 3036',
   ])('recognizes a spent daily allowance: %s', async (message) => {
     const env = envWith(() => Promise.reject(new Error(message)));

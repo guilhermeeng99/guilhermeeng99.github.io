@@ -129,13 +129,13 @@ describe('the text of the site', () => {
 });
 
 describe('the daily allowance', () => {
-  it('marks the service offline until midnight UTC', async () => {
-    run.mockRejectedValueOnce(new Error('3036: You have used up your daily free allocation'));
+  it('marks the service offline and checks again after 10 minutes', async () => {
+    run.mockRejectedValueOnce(new Error('4006: you have used up your daily free allocation'));
     expect(await ask()).toMatchObject({ status: 429, body: { error: 'daily_limit' } });
     expect(await call()).toMatchObject({ status: 429, body: { error: 'daily_limit' } });
     expect((await ask()).status).toBe(429);
     expect(run).toHaveBeenCalledTimes(1);
-    vi.setSystemTime(new Date('2026-12-23T00:00:01Z'));
+    vi.setSystemTime(new Date('2026-12-22T15:10:01Z'));
     expect((await call()).status).toBe(200);
     expect((await ask()).status).toBe(200);
   });

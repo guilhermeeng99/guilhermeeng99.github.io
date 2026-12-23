@@ -4,10 +4,10 @@ import { expect, test } from './fixtures';
 
 /**
  * Follows the published setting, so that turning the chat off can never block its own deploy: off,
- * only the missing button is checked. PUBLIC_ASSISTANT_URL turns it on for a local run.
+ * only the missing button is checked.
  */
 const settings = readFileSync(new URL('../../src/content/site.ts', import.meta.url), 'utf8');
-const isOn = Boolean(process.env.PUBLIC_ASSISTANT_URL) || !/endpoint: .*\bnull,/.test(settings);
+const isOn = !/^\s*endpoint: null,/m.test(settings);
 
 /** The browser itself logs these. Any other console error still fails the test. */
 const FAILED_REQUEST = /Failed to load resource/;

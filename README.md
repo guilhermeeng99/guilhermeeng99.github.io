@@ -17,6 +17,7 @@ A static site (one main page plus `/recognition/` and a page per project), fully
 * **Skills**: eight skill categories as chips.
 * **Articles**: what I have written about performance, AI and engineering practice.
 * **Contact**: email, GitHub, LinkedIn.
+* **Ask the brain**: an AI chat that answers questions about my work, in the visitor's language, from the same content as the site. It runs on Cloudflare Workers AI ([`assistant/`](assistant/README.md)), and the site works the same without it.
 
 ## Tech stack
 
