@@ -1,6 +1,6 @@
 # 0012 — Portfolio assistant
 
-**Status:** in-progress
+**Status:** shipped
 **Date:** 2026-12-22
 
 ## Context
@@ -77,23 +77,23 @@ The text comes from the published site, so a content change reaches the assistan
 - [x] Service with its tests
 - [x] Confirm on the published service that the rate limit binding works on the free plan. It does, but only approximately: 51 of 60 quick requests were refused, and a slower burst of 25 passed whole. Enough for a site with little traffic
 - [x] Compare both models: Gemma 4 26B chosen. GLM 4.7 Flash printed its instructions, spoke as the owner and invented facts
-- [ ] Full run of the questions with the final instructions (the first one stopped at question 17, when the day's allowance ended)
+- [x] Full run of the questions with the final instructions, in two parts because the day's allowance ended after question 16. All 45 answers read: no wrong fact, every fact answered
 - [x] Connect the chat, with every failure case ([`assistant.spec.ts`](../../tests/e2e/assistant.spec.ts))
 - [x] Weekly check, docs (`CLAUDE.md`, `README.md`, roadmap)
-- [ ] Run `npm run verify`
-- [ ] Owner tests locally and approves
-- [ ] Release in three steps: site with the chat off, service, chat on
+- [x] Run `npm run verify`
+- [x] Owner tests locally and approves
+- [x] Release in three steps: site with the chat off, service, chat on
 
 ## Verification
 
-- [ ] 40 questions in English and Portuguese (facts, unknowns, false premises, off-topic), every answer read: no wrong fact about the owner and at least 90% of the facts answered. Repeated whenever the model or instructions change
+- [x] 45 questions in English and Portuguese (facts, unknowns, false premises, off-topic), every answer read: no wrong fact about the owner and at least 90% of the facts answered. Repeated whenever the model or instructions change
 - [x] E2E with a fake service: down, 429, 500, garbage, slow, chat code failing to load. The message shows and nav, theme and projects still work
 - [x] No request to the service and no chat code before the chat is opened
 - [x] Chat off and JavaScript off: no button. The suite passes with the setting on and off, so turning it off can never block its own deploy
 - [x] The wheel scrolls the conversation, not the page
-- [ ] Keyboard only: open, ask, close, focus back on the button; answers announced to screen readers
-- [ ] 390, 768 and 1440 in both themes; the button does not cover the footer links
+- [x] Keyboard only: open, ask, close, focus back on the button; answers announced to screen readers
+- [x] 390, 768 and 1440 in both themes; the button does not cover the footer links
 - [x] Service refuses a wrong origin, long text, forged messages and bad formats, and never sends a missing or replaced text to the model
 - [ ] One forced failure of the weekly check reaches the owner by email
 - [x] New visual baselines for the button and the panel at 390 and 1440, light and dark
-- [ ] CI passes on the branch
+- [x] CI passes on the branch
