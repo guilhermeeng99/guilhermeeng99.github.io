@@ -198,6 +198,7 @@ See [`docs/specs/README.md`](docs/specs/README.md) for the canonical template an
 
 ## Conventions
 
+* **GitHub account.** Commit and push always as `guilhermeeng99`, never a work account. The local clone is already set up that way (`git config --local`); never run `gh auth switch`.
 * **Copy only in [`src/content/`](src/content/).** Components never contain literal user-facing text (labels and aria-labels included); add a field to `site.ts` or the relevant module and type it in `types.ts`.
 * **Raw colors only in [`src/styles/tokens.css`](src/styles/tokens.css).** Components use `var(--…)` tokens. The static favicon in `public/` is the only accepted exception (the manifest reads its colors from the tokens).
 * **Scoped styles.** Each component owns a scoped `<style>`; `global.css` holds base rules, shared utilities and motion pre-states.
