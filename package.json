@@ -1,6 +1,6 @@
 {
   "name": "guilhermeeng99-portfolio",
-  "version": "2.6.0",
+  "version": "2.6.1",
   "private": true,
   "type": "module",
   "description": "Guilherme Passos' portfolio, built with Astro.",
