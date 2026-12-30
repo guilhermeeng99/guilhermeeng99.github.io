@@ -68,7 +68,7 @@ const externalAttrs = external ? { target: '_blank', rel: 'noopener noreferrer' 
     font-size: 14px;
     overflow-wrap: anywhere;
   }
-  @media (max-width: 767px) {
+  @media (max-width: 899px) {
     .ccard {
       display: grid;
       grid-template-columns: 44px 1fr;
@@ -83,6 +83,16 @@ const externalAttrs = external ? { target: '_blank', rel: 'noopener noreferrer' 
     .arrow {
       top: 20px;
       right: 20px;
+    }
+  }
+  /* The smallest phones: keeps each address on one line. */
+  @media (max-width: 359px) {
+    .ccard {
+      column-gap: 12px;
+      padding-inline: 16px;
+    }
+    .ccard-value {
+      font-size: 13px;
     }
   }
 </style>

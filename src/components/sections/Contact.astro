@@ -42,7 +42,9 @@ const { contact } = site;
     margin: clamp(48px, 6vw, 72px) auto 0;
     text-align: left;
   }
-  @media (max-width: 767px) {
+  /* Below about 820px three columns break the addresses in two, so they start with room to spare.
+     Same limit in ContactCard. */
+  @media (max-width: 899px) {
     .cgrid {
       grid-template-columns: 1fr;
       gap: 12px;
