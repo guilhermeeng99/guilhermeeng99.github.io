@@ -20,14 +20,14 @@ src/
 ├── layouts/        # BaseLayout.astro: head, SEO, JSON-LD, inline theme/capability scripts, Toptal anchor
 ├── content/        # Typed copy and data: site.ts, projects.ts, experience.ts, education.ts, skills.ts, articles.ts, recommendations.ts, types.ts
 ├── components/
-│   ├── ui/         # Button, RollText, IconButton, Icon, BrandIcon, Logo, SectionTitle, Chip, StatCard, CredentialBadge, CredentialList, AwardImage
+│   ├── ui/         # Button, RollText, IconButton, Icon, BrandIcon, Logo, SectionTitle, Chip, StatCard, CredentialBadge, CredentialList, FramedImage, MediaCard
 │   └── sections/   # Nav (+MobileMenu, ThemeToggle), Hero, About, Projects (+ProjectGrid, ProjectCard), ProjectDetail (+ProjectPager, ProjectProof, MoreProjects), Recognition, AwardDetail, Resume (+Timeline, TimelineItem), Recommendations, Skills (+SkillCard), Articles, Contact (+ContactCard, Footer)
 ├── styles/         # tokens.css (only place for raw colors), global.css (base, utilities, motion pre-states)
 ├── scripts/        # main.ts entry: theme.ts, nav.ts, expanders.ts, strip.ts, dom.ts, assistant.ts
 │   ├── assistant/  # Lazy chunk: the chat, loaded on its first open (docs/specs/0012)
-│   └── motion/     # Lazy chunk: index.ts + shared.ts (default ease, `required()` lookup), hero, reveals, scramble, counters, projects, timeline, pointer
-├── lib/            # Pure, unit-tested helpers: count.ts, theme.ts, experience.ts, columns.ts, project-path.ts, others-after.ts, content-rules.ts
-└── assets/         # images/ (profile, projects/*.webp), fonts/*.woff2, icons/*.svg
+│   └── motion/     # Lazy chunk: index.ts + shared.ts (default ease, `required()` lookup), hero, reveals, scramble, counters, projects, timeline, pointer, cursor-label
+├── lib/            # Pure, unit-tested helpers: count.ts, theme.ts, experience.ts, columns.ts, project-path.ts, others-after.ts, label-spot.ts, content-rules.ts
+└── assets/         # images/ (profile, projects/, awards/, articles/, people/), fonts/*.woff2, icons/*.svg
 public/             # resume.pdf, favicons, robots.txt, og.png, flutter_service_worker.js (kill-switch)
 assistant/          # The chat's service, a separate Cloudflare Worker project with its own package.json, checks and README
 tests/
@@ -191,6 +191,7 @@ See [`docs/specs/README.md`](docs/specs/README.md) for the canonical template an
 * **Unit** ([`tests/unit/`](tests/unit/), Vitest) → `src/lib` helpers and content rules ([`tests/unit/content.test.ts`](tests/unit/content.test.ts)): no `—` in any string, links are `https:`, `mailto:` or `/`, 18 unique project ids in the exact 6 + 12 order, featured projects have image + alt, stats keep their suffixes.
 * **E2E smoke** (`tests/e2e/`, Playwright against `astro preview`, desktop 1440 + mobile 390) → no console errors, sections and nav, `/resume.pdf`, "Other Projects" (also reopened on return), recognition page, project pages (whole card is the link, arrows, strip), light-first theme + persistence, reduced motion leaves nothing hidden, JS disabled shows all copy, legacy `/#/home`, `/home` redirect, 404.
 * **Visual** (Playwright `toHaveScreenshot`, reduced motion) → full home page at 390 / 768 / 1440 light and 1440 dark, plus `/recognition/` and `/projects/rabit/` at 390 and 1440 light, and the open chat at 390 and 1440 in both themes. Linux baselines only.
+* **Label that follows the mouse** ([`cursor-label.spec.ts`](tests/e2e/cursor-label.spec.ts)) → follows and glides between cards, the foot of the card never changes, and touch, reduced motion and no JavaScript get only the foot.
 * **Chat** ([`assistant.spec.ts`](tests/e2e/assistant.spec.ts), always with a fake service) → every way the service can fail leaves the rest of the site working. Follows the published setting, so turning the chat off never blocks a deploy.
 * **Lighthouse CI** ([`lighthouserc.json`](lighthouserc.json)) → mobile, 3 runs, thresholds above plus script ≤ 120KB and fonts ≤ 200KB.
 
@@ -214,7 +215,7 @@ See [`docs/specs/README.md`](docs/specs/README.md) for the canonical template an
 * **Failsafe**: the head script removes `.motion` after 3s unless `window.__motionReady` is set; `motion/index.ts` clears every prop and removes `.motion` on any error.
 * **Native scroll everywhere** (owner decision): no library may take over the wheel or trackpad. Animations may follow the scroll position, never change it.
 * **CSS pre-states**: hidden/offset start states are CSS rules under `html.motion` in `global.css`, not `gsap.set`, so nothing flashes. New animated selectors must be added to the `ANIMATED` list in [`src/scripts/motion/index.ts`](src/scripts/motion/index.ts).
-* **Coarse pointers**: tilt, magnetic pull and letter roll only run under `(hover: hover) and (pointer: fine)`. Touch gets reveals and counters.
+* **Coarse pointers**: tilt, magnetic pull, letter roll and the label that follows the mouse only run under `(hover: hover) and (pointer: fine)`. Touch gets reveals and counters.
 * **Never hide content without a fallback**: no-JS and reduced motion must show everything. "Other Projects" renders open in HTML and collapses only under `html.js`.
 * Call `ScrollTrigger.refresh()` after anything that changes layout (image load, expander toggle).
 
@@ -260,12 +261,12 @@ Space Grotesk and Inter are preloaded; JetBrains Mono is not.
 | --------- | --------------------------------- | ----------------------------------------------------------- |
 | Hero      | `Hero.astro`                      | Text left, photo right (`fetchpriority="high"`), CTAs to Projects and Contact. The role shows once, in bold, opening the description |
 | About     | `About.astro`                     | Bio + `StatCard` counters, `CredentialList` (Toptal, Arc, Remotely, Andela, BairesDev) |
-| Projects  | `Projects`, `ProjectGrid`, `ProjectCard` | 6 featured, "Other Projects" toggle with 12 more. The whole card is one link to the project's page |
+| Projects  | `Projects`, `ProjectGrid`, `ProjectCard` | 6 featured, "Other Projects" toggle with 12 more. The whole card is one link to the project's page; its "View project" foot is only a label, and with a mouse the same words follow the pointer |
 | Recognition | `Recognition.astro`             | 3 Google Play awards from `awardedProjects`, image beside the text, each opening its entry on `/recognition/` |
 | Resume    | `Resume`, `Timeline`, `TimelineItem` | Experience + education timelines, résumé download (icon beside the title and button at the end)         |
 | Recommendations | `Recommendations.astro`     | 4 verbatim LinkedIn excerpts with photo, name linked to the person's profile, link to the full list |
 | Skills    | `Skills`, `SkillCard`             | 8 cards of `Chip`s in two balanced columns (`splitColumns`)  |
-| Articles  | `Articles.astro`                  | 5 LinkedIn articles as a text list, no covers               |
+| Articles  | `Articles.astro`                  | 5 LinkedIn articles, the same `MediaCard` as Recognition with a wider image |
 | Contact   | `Contact`, `ContactCard`, `Footer`| Email, GitHub, LinkedIn                                     |
 
 [`src/pages/recognition.astro`](src/pages/recognition.astro) (`/recognition/`) tells each award in detail (`AwardDetail`) and repeats the `CredentialList`. It has no motion layer: only pages that pass `animated` to `BaseLayout` get the hidden pre-states. Outside the home page the nav links are `/#section`.
@@ -283,7 +284,7 @@ Shared UI: `SectionTitle` (title + subtitle, optional `action` slot beside the t
 * `/site.webmanifest` is generated by [`src/pages/site.webmanifest.ts`](src/pages/site.webmanifest.ts) from the same content and tokens, so it never drifts.
 * [`projects.ts`](src/content/projects.ts): 18 projects with image imports, metrics, awards, company, `details` (one point per item) and `links` (`{ kind, url }`, labels in `site.projects.links`); `featuredProjects` and `otherProjects` order is asserted by tests.
 * [`experience.ts`](src/content/experience.ts), [`education.ts`](src/content/education.ts), [`skills.ts`](src/content/skills.ts); shapes in [`types.ts`](src/content/types.ts).
-* [`articles.ts`](src/content/articles.ts): LinkedIn articles. `projectId` also shows the article on that project's page, so the link is written once.
+* [`articles.ts`](src/content/articles.ts): LinkedIn articles, each with a cover shown at 16:9 (the project's image, or the LinkedIn cover in `src/assets/images/articles/`). `projectId` also shows the article on that project's page, so the link is written once.
 * [`recommendations.ts`](src/content/recommendations.ts): quotes are exact, continuous excerpts of the published text. Never reword them, and only publish a person's quote once the owner confirms they agreed.
 * The résumé is served from [`public/resume.pdf`](public/resume.pdf) at `/resume.pdf`; replace the file to update it, keep the path. It is a copy of the owner's current CV, whose original is kept outside this repo.
 * **Career facts are kept in step with the owner's own records**, which live outside this repo and win when they disagree. When a role, date, metric, award or the résumé changes here, tell the owner so the records are updated too. This repo is public: never add private data or name a client who has not agreed to it.

@@ -54,11 +54,18 @@ const contain = project.fit === 'contain';
       {project.technologies.map((tech) => <Chip label={tech} />)}
     </ul>
   </div>
+  {/* Only a sign that the card opens: the link is the title, which already names the project. */}
+  <p class="pview" aria-hidden="true">
+    {labels.view}
+    <Icon name="arrowRight" />
+  </p>
 </article>
 
 <style>
   .project {
     position: relative;
+    display: flex;
+    flex-direction: column;
     border-radius: var(--r-lg);
     overflow: hidden;
   }
@@ -101,7 +108,9 @@ const contain = project.fit === 'contain';
   .media.contain :global(img) {
     object-fit: contain;
   }
+  /* Takes the spare height, so the feet of two cards in a row line up. */
   .pbody {
+    flex: 1;
     padding: 24px 26px 26px;
   }
   .phead {
@@ -159,9 +168,21 @@ const contain = project.fit === 'contain';
     font-size: 15.5px;
     line-height: 1.65;
   }
+  .pview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 26px;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+    font-weight: 600;
+  }
   @media (max-width: 599px) {
     .pbody {
       padding: 20px;
+    }
+    .pview {
+      padding-inline: 20px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

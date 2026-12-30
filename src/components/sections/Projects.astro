@@ -30,9 +30,37 @@ const labels = site.projects;
       <ProjectGrid projects={otherProjects} />
     </div>
   </div>
+  {/* Follows the mouse over the cards (motion/cursor-label.ts); the foot of each card says the
+      same to everyone else. */}
+  <span class="cursor-label" aria-hidden="true">
+    {labels.view}
+    <Icon name="arrowRight" />
+  </span>
 </section>
 
 <style>
+  .cursor-label {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 17px;
+    /* Painted only in high contrast mode, where the fill turns into the color of the page. */
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+  }
   .others-cta {
     display: flex;
     justify-content: center;

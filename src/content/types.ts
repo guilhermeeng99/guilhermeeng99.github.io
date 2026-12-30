@@ -220,6 +220,8 @@ export interface SiteContent {
   readonly projects: SectionHeader & {
     readonly otherToggle: string;
     readonly downloads: string;
+    /** Says that a card opens: at its foot and in the label that follows the mouse. */
+    readonly view: string;
     readonly pageTitle: (name: string) => string;
     readonly back: string;
     readonly pagerNav: string;

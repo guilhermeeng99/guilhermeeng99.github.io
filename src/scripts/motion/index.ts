@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { resumeJump } from '../nav';
 import { initCounters, restoreCounters } from './counters';
+import { initCursorLabel } from './cursor-label';
 import { initHero } from './hero';
 import { initPointer } from './pointer';
 import { initProjects } from './projects';
@@ -45,6 +46,7 @@ function runModules(): void {
   const skills = document.getElementById('skills');
   if (skills) initChips(skills);
   initPointer();
+  initCursorLabel();
 }
 
 /** Trigger positions depend on final layout; images and late fonts can still shift it. */

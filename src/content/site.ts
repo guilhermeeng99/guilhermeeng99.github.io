@@ -81,6 +81,7 @@ export const site = {
     subtitle: 'Real-world products across games and mobile apps',
     otherToggle: 'Other Projects',
     downloads: 'downloads',
+    view: 'View project',
     pageTitle: (name) => `${name} | ${owner}`,
     back: 'Back to projects',
     pagerNav: 'Projects',

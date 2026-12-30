@@ -34,6 +34,8 @@ Living document for active and planned work on the portfolio. Updated as scope s
 
 ## Done (recent, newest first)
 
+* **2026-12-30**: Project cards say they open: a "View project" foot on each one, and the same label following the mouse. See [spec 0011](specs/0011-project-pages.md).
+* **2026-12-30**: Article covers. The Articles section leads with images, on the same card as Recognition. See [spec 0009](specs/0009-social-proof.md).
 * **2026-12-23**: Portfolio assistant. A chat that answers visitors' questions about the portfolio, on Cloudflare's free plan. See [spec 0012](specs/0012-portfolio-assistant.md).
 * **2026-12-22**: Native scroll on the home page. Lenis removed, so every page scrolls the way the visitor's device does.
 * **2026-12-22**: Project pages. The home cards became a quick showcase and each project got its own page, with previous / next and a "More projects" strip. New device banners for ten projects. See [spec 0011](specs/0011-project-pages.md).

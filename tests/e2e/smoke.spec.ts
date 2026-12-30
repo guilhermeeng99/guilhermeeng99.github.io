@@ -208,6 +208,20 @@ test.describe('project pages', () => {
     await expect(page.locator('.project button')).toHaveCount(0);
   });
 
+  test('every card shows that it opens, and its foot opens it too', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.project .pview')).toHaveCount(FEATURED_COUNT + OTHER_COUNT);
+    const rabit = card(page, 'Rabit');
+    // The sign is for the eye: the link keeps the project's name as its own.
+    await expect(rabit.getByRole('link')).toHaveAccessibleName('Rabit');
+    const foot = rabit.locator('.pview');
+    await foot.scrollIntoViewIfNeeded();
+    await expect(foot).toBeInViewport();
+    // Forced: the link covers the foot on purpose, which Playwright reports as an obstruction.
+    await foot.click({ force: true });
+    await expect(page).toHaveURL(/\/projects\/rabit\/$/);
+  });
+
   test('cards are read in the order they are seen', async ({ page }) => {
     await page.goto('/');
     const spots = await page.locator('#projects > .wrap > .pgrid .project').evaluateAll((all) =>
