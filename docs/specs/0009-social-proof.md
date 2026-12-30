@@ -85,4 +85,4 @@ Article covers (2026-12-30):
 - [x] Unit: every article has its own cover
 - [x] E2E: five covers, all the same shape, whole card clickable
 - [x] Manual: 390 / 620 / 768 / 1440 in light and dark; Recognition compared with the live site
-- [ ] Linux visual baselines refreshed
+- [x] Linux visual baselines refreshed

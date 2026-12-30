@@ -52,4 +52,4 @@ Card foot (2026-12-30):
 - [x] Unit: the label stays inside the window
 - [x] E2E: on all 18 cards, and it opens the page; the label follows the mouse, leaves with it and never shows on touch, with reduced motion or without JavaScript
 - [x] Manual: 390 / 768 / 1440 in light and dark, feet aligned across each row
-- [ ] Linux visual baselines refreshed
+- [x] Linux visual baselines refreshed
