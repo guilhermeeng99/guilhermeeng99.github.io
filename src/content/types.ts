@@ -71,6 +71,8 @@ export interface Article {
   /** Month and year, e.g. "Apr 2026". */
   readonly published: string;
   readonly readingMinutes: number;
+  /** The card shows it at 16:9 and crops the rest, so nothing important at the edges. */
+  readonly image: ImageMetadata;
   /** Project the article is about; its page then links to the article. */
   readonly projectId?: string;
 }

@@ -79,6 +79,7 @@ test.describe('social proof', () => {
       page.locator('#recommendations figcaption a[href*="linkedin.com/in/"]'),
     ).toHaveCount(4);
     await expect(page.locator('#articles h3 a')).toHaveCount(5);
+    await expect(page.locator('#articles .article img')).toHaveCount(5);
     const links = page.locator('#about .cred, #recommendations a, #articles a');
     for (const link of await links.all()) {
       await expect(link).toHaveAttribute('href', /^https:/);
@@ -86,7 +87,7 @@ test.describe('social proof', () => {
     }
   });
 
-  test('the whole award card and article row are clickable', async ({ page }) => {
+  test('the whole award card and article card are clickable', async ({ page }) => {
     await page.goto('/');
     for (const selector of ['#recognition .award', '#articles .article']) {
       const box = page.locator(selector).first();
@@ -97,6 +98,27 @@ test.describe('social proof', () => {
       });
       expect(hit, selector).toMatch(/^https?:/);
     }
+  });
+
+  test('awards and articles hold the space of images that have not loaded', async ({ page }) => {
+    // Never answered: the page must not jump under someone scrolling when they do arrive.
+    await page.route(/\.(avif|webp)$/, () => {});
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const images = page.locator('#recognition .award img, #articles .article img');
+    await expect(images).toHaveCount(8);
+    for (const image of await images.all()) {
+      expect(await image.evaluate((img) => img.clientHeight)).toBeGreaterThan(100);
+    }
+  });
+
+  test('article covers share one shape, whatever the shape of the file', async ({ page }) => {
+    await page.goto('/');
+    const covers = page.locator('#articles .framed-image');
+    await expect(covers).toHaveCount(5);
+    const sizes = await covers.evaluateAll((frames) =>
+      frames.map(({ clientWidth, clientHeight }) => `${clientWidth}x${clientHeight}`),
+    );
+    expect(new Set(sizes).size, sizes.join(' ')).toBe(1);
   });
 });
 
@@ -117,7 +139,7 @@ test.describe('recognition page', () => {
 
   test('award images show whole, with no gap in their frame', async ({ page }) => {
     await page.goto('/recognition/');
-    const frames = page.locator('.award-image');
+    const frames = page.locator('.framed-image');
     await expect(frames).toHaveCount(3);
     for (const frame of await frames.all()) {
       await frame.scrollIntoViewIfNeeded();

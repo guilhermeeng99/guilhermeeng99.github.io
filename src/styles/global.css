@@ -139,6 +139,14 @@ svg {
   will-change: transform;
 }
 
+/* A column of MediaCards, narrower than the page so image and text stay close. */
+.media-list {
+  display: grid;
+  gap: 16px;
+  max-width: 860px;
+  margin-inline: auto;
+}
+
 /* A title link that makes its whole card or row clickable while screen readers still hear just the
    title. The container needs position: relative; the focus ring follows the clickable area. */
 .stretched::after {
