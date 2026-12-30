@@ -61,6 +61,22 @@ test.describe('page structure', () => {
   });
 });
 
+test('contact addresses stay on one line at every width', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 360, 768, 820, 899, 900, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const lines = await page.locator('.ccard-value').evaluateAll((all) =>
+      all.map((el) => {
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        return text.getClientRects().length;
+      }),
+    );
+    expect(lines, `${width}px`).toEqual([1, 1, 1]);
+  }
+});
+
 test.describe('social proof', () => {
   test('keeps the gold badge for awards only', async ({ page }) => {
     await page.goto('/');
