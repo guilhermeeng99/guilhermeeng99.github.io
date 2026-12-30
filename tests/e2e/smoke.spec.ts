@@ -61,6 +61,17 @@ test.describe('page structure', () => {
   });
 });
 
+test('the smallest phones never scroll sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ['/', '/recognition/', '/projects/movement-challenge/']) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    // Measured on the page itself: the browser stretches the window of a phone to fit the excess.
+    const excess = await page.evaluate(() => document.documentElement.scrollWidth - 320);
+    expect(excess, path).toBe(0);
+  }
+});
+
 test('contact addresses stay on one line at every width', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
