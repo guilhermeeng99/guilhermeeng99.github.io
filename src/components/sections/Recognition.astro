@@ -1,7 +1,7 @@
 ---
-import AwardImage from '~/components/ui/AwardImage.astro';
 import Button from '~/components/ui/Button.astro';
 import Icon from '~/components/ui/Icon.astro';
+import MediaCard from '~/components/ui/MediaCard.astro';
 import SectionTitle from '~/components/ui/SectionTitle.astro';
 import { awardedProjects } from '~/content/projects';
 import { site } from '~/content/site';
@@ -12,25 +12,21 @@ const { recognition } = site;
 <section class="section" id="recognition" aria-labelledby="recognition-title">
   <div class="wrap">
     <SectionTitle id="recognition" title={recognition.title} subtitle={recognition.subtitle} />
-    <ul class="awards">
+    <ul class="media-list">
       {
         awardedProjects.map(({ id, name, company, award }) => (
-          <li class="card award" data-rise>
-            <AwardImage award={award} sizes="(min-width: 600px) 260px, 90vw" decorative />
-            <div class="award-text">
-              <p class="award-top mono">
-                <Icon name="star" />
-                {award.year}
-              </p>
-              <h3>
-                <a class="stretched" href={`${recognition.url}#${id}`}>
-                  {award.title}
-                </a>
-              </h3>
-              <p class="award-summary">{award.summary}</p>
-              <p class="award-project mono">{company ? `${name} · ${company.name}` : name}</p>
-            </div>
-          </li>
+          <MediaCard
+            class="award"
+            image={award.image}
+            sizes="(min-width: 600px) 260px, 90vw"
+            title={award.title}
+            summary={award.summary}
+            note={company ? `${name} · ${company.name}` : name}
+            href={`${recognition.url}#${id}`}
+          >
+            <Icon name="star" />
+            {award.year}
+          </MediaCard>
         ))
       }
     </ul>
@@ -41,57 +37,14 @@ const { recognition } = site;
 </section>
 
 <style>
-  .awards {
-    display: grid;
-    gap: 16px;
-    max-width: 860px;
-    margin-inline: auto;
-  }
-  .award {
-    position: relative;
-    display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
-    gap: 28px;
-    align-items: center;
-    padding: 16px;
-  }
-  .award-top {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--muted);
-  }
   /* The same gold star as the badge on the project cards, so the two read as one thing. */
-  .award-top :global(.icon) {
+  .media-list :global(.icon) {
     fill: var(--award-star);
     stroke: var(--award-star);
-  }
-  h3 {
-    margin-top: 10px;
-    font: 600 22px/1.2 var(--font-display);
-    letter-spacing: -0.02em;
-  }
-  .award-summary {
-    margin: 8px 0 12px;
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--text-2);
-  }
-  .award-project {
-    color: var(--muted);
   }
   .awards-cta {
     display: flex;
     justify-content: center;
     margin-top: 40px;
-  }
-  @media (max-width: 599px) {
-    .award {
-      grid-template-columns: 1fr;
-      gap: 18px;
-    }
-    .award-text {
-      padding: 0 6px 6px;
-    }
   }
 </style>

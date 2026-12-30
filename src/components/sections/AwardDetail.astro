@@ -1,6 +1,6 @@
 ---
-import AwardImage from '~/components/ui/AwardImage.astro';
 import Button from '~/components/ui/Button.astro';
+import FramedImage from '~/components/ui/FramedImage.astro';
 import Icon from '~/components/ui/Icon.astro';
 import { site } from '~/content/site';
 import type { Award, Project } from '~/content/types';
@@ -16,7 +16,12 @@ const labels = site.recognition;
 ---
 
 <article class="detail" id={project.id} aria-labelledby={`${project.id}-title`}>
-  <AwardImage award={award} sizes="(min-width: 1024px) 500px, (min-width: 768px) 42vw, 92vw" eager={eager} />
+  <FramedImage
+    image={award.image}
+    alt={award.imageAlt}
+    sizes="(min-width: 1024px) 500px, (min-width: 768px) 42vw, 92vw"
+    eager={eager}
+  />
   <div>
     <p class="detail-top mono">
       <Icon name="star" />

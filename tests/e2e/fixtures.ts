@@ -56,6 +56,10 @@ export function faintElements(page: Page): Promise<string[]> {
     Array.from(document.querySelectorAll<HTMLElement>('main *'))
       // The scroll cue's chevrons pulse on purpose. Without their animation they count again.
       .filter((el) => !(el.matches('.scroll-cue path') && el.getAnimations().length > 0))
+      // Shows only under the mouse, and repeats what the foot of every card always says.
+      .filter(
+        (el) => !(el.matches('.cursor-label') && getComputedStyle(el).visibility === 'hidden'),
+      )
       // display:none subtrees are not shown at all, so their opacity says nothing.
       .filter((el) => el.checkVisibility() && Number(getComputedStyle(el).opacity) < 1)
       .map((el) => `${el.tagName.toLowerCase()}.${el.className}`),

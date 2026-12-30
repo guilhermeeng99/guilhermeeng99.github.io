@@ -1,0 +1,47 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  image: ImageMetadata;
+  /** Empty where the title right beside the image already says the same. */
+  alt: string;
+  sizes: string;
+  eager?: boolean;
+  /** CSS aspect-ratio. Only for art that can lose its edges: without it nothing is cropped. */
+  ratio?: string | undefined;
+}
+
+const { image, alt, sizes, eager = false, ratio } = Astro.props;
+---
+
+<div class:list={['framed-image', ratio && 'cropped']} style={ratio && `--ratio: ${ratio}`}>
+  <Picture
+    src={image}
+    alt={alt}
+    formats={['avif', 'webp']}
+    fallbackFormat="webp"
+    widths={[320, 560, 800, 1100]}
+    sizes={sizes}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+</div>
+
+<style>
+  .framed-image {
+    overflow: hidden;
+    border-radius: var(--r-md);
+  }
+  .framed-image :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Only when asked for: any aspect-ratio here, even auto, replaces the one the browser takes from
+     width and height, and the page then jumps as each lazy image loads. */
+  .cropped :global(img) {
+    aspect-ratio: var(--ratio);
+    object-fit: cover;
+  }
+</style>

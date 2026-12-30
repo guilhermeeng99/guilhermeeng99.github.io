@@ -168,6 +168,11 @@ describe('articles', () => {
     expect(linked.filter((id) => !projects.some((p) => p.id === id))).toEqual([]);
   });
 
+  it('have a cover each, none repeated', () => {
+    const covers = articles.map(({ image }) => image);
+    expect(new Set(covers).size).toBe(articles.length);
+  });
+
   it('never share a link with each other or with an award', () => {
     const urls = [...articles.map((a) => a.url), ...awardedProjects.map((p) => p.award.url)];
     expect(new Set(urls).size).toBe(urls.length);

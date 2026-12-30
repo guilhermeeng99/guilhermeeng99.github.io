@@ -20,7 +20,7 @@ The main risk is length: the page already has six sections, so the new ones must
 - Award copy matches what Google published and credits the studio: the 2023 fund selected 10 studios in **Latin America**, not worldwide.
 - A **Recommendations** section right after Resume shows four short quotes, each with the person's name, role and working relationship, plus one link to the full list on LinkedIn.
 - Every quote is an exact, continuous excerpt of the published recommendation: nothing reworded, joined or translated.
-- An **Articles** section right before Contact lists the five articles with title, one-line summary, month and reading time, each opening on LinkedIn.
+- An **Articles** section right before Contact lists the five articles with a cover, title, one-line summary, month and reading time, each opening on LinkedIn. The cover leads and the text supports it (added by the owner on 2026-12-30).
 - The gold award badge appears only on the three awarded projects. Projects with an article show a plain article link instead, and Rabit shows both.
 - Each award and each article URL is written once in `src/content/`.
 - The top nav keeps its five links and stays on one line at 768px.
@@ -44,15 +44,15 @@ Page order: Hero, About, Projects, **Recognition**, Resume, **Recommendations**,
 
 - [`Recognition.astro`](../../src/components/sections/Recognition.astro): three cards with a gold star, year, award, one sentence, the project and its studio. The `CredentialBadge` cards moved here from About (owner's call after seeing the first version).
 - [`Recommendations.astro`](../../src/components/sections/Recommendations.astro): 2x2 grid of `figure` / `blockquote` / `figcaption`, plus a link to the full list.
-- [`Articles.astro`](../../src/components/sections/Articles.astro): a text list.
+- [`Articles.astro`](../../src/components/sections/Articles.astro): one [`MediaCard`](../../src/components/ui/MediaCard.astro) per article, the same card as Recognition with a wider image (43% of the card, never under the 260px of the awards). It started as a text list. The cards of both sections come from that component, so they cannot drift apart, and [`FramedImage`](../../src/components/ui/FramedImage.astro) gives every cover the same 16:9 shape.
 - [`ProjectCard.astro`](../../src/components/sections/ProjectCard.astro): the actions row holds the store and article buttons and wraps on phones.
-- Award cards and article rows make only the title a link, stretched over the whole card, so screen readers hear a short name.
+- Award and article cards make only the title a link, stretched over the whole card, so screen readers hear a short name.
 
 **Behavior**: [`src/scripts/nav.ts`](../../src/scripts/nav.ts) observes the new sections and maps each to its nav link. Reveals reuse `data-rise`, `data-split` and `data-tilt`: no new motion, image or font.
 
 **Trade-offs**
 
-- Article covers were rejected: four repeat the project images already on the page, and the fifth shows someone else's book cover.
+- Article covers were rejected: four repeat the project images already on the page, and the fifth shows someone else's book cover. Reversed by the owner on 2026-12-30, who wants the section to lead with images like Recognition: the four use the project images, which three of them already use as their LinkedIn cover, and the fifth uses the cover the owner published on LinkedIn, book included (his call).
 - No photos of the people quoted: heavier, and one more thing to ask permission for. Reversed by the owner on 2026-12-22: each quote now has a small photo and the name links to the person's LinkedIn.
 - The Accelerator page names only the studio, so that card's sentence credits Blu Studios and shows Magic Sort as the related project.
 - Content is static. Reading LinkedIn at build time needs a login and would break.
@@ -79,3 +79,10 @@ Page order: Hero, About, Projects, **Recognition**, Resume, **Recommendations**,
 - [x] Owner confirmed that Giovani, Guilherme Gurgel, Adam and Alika are fine with being quoted (2026-12-22)
 - [x] Daniel Jorge, who replaced Guilherme Gurgel at the owner's request, is fine with being quoted (2026-12-22)
 - [x] CI: `.github/workflows/deploy.yml` passes on the branch
+
+Article covers (2026-12-30):
+
+- [x] Unit: every article has its own cover
+- [x] E2E: five covers, all the same shape, whole card clickable
+- [x] Manual: 390 / 620 / 768 / 1440 in light and dark; Recognition compared with the live site
+- [x] Linux visual baselines refreshed

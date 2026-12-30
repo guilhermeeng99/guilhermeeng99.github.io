@@ -21,7 +21,7 @@
 
 - **Content.** `Award` gains `image`, `imageAlt`, `details` and `contribution`; [`projects.ts`](../../src/content/projects.ts) stays the single source for awards. The verifications become `site.credentials`, read by About, the new page and the JSON-LD.
 - **Images.** The art from each official Google announcement, stored in `src/assets/images/awards/` (the 2024 one is the first frame of an animation).
-- **Components.** `CredentialList.astro` (ui) lays out the badges for both places. `AwardImage.astro` (ui) is the framed image for both places. `AwardDetail.astro` (sections) is one entry of the page.
+- **Components.** `CredentialList.astro` (ui) lays out the badges for both places. `AwardImage.astro` (ui) is the framed image for both places; on 2026-12-30 it became [`FramedImage.astro`](../../src/components/ui/FramedImage.astro), which the article covers use too. `AwardDetail.astro` (sections) is one entry of the page.
 - **Page.** [`recognition.astro`](../../src/pages/recognition.astro), without motion: like the 404, it has no hero, so the motion layer is never loaded. `BaseLayout` takes an `animated` flag so the hidden pre-states never apply there.
 - **Nav.** Outside the home page, links are `/#section`. The click handler in `nav.ts` only takes over when the target is on the current page.
 
