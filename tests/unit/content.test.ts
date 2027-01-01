@@ -44,9 +44,10 @@ const EXPECTED_ORDER = [
 ];
 
 /**
- * The site content as a build on the given day would produce it. The years of experience are read
- * from the clock while site.ts loads, so the clock is pinned before importing a fresh copy: a
- * literal like "8+" checked against the real clock would break CI when the number turns over.
+ * The site content as a build on the given day would produce it. The years of experience and the
+ * footer year are read from the clock while site.ts loads, so the clock is pinned before importing
+ * a fresh copy: a literal like "8+" checked against the real clock would break CI when the number
+ * turns over.
  */
 async function siteBuiltOn(date: Date): Promise<typeof site> {
   vi.useFakeTimers({ now: date, toFake: ['Date'] });
@@ -89,6 +90,16 @@ describe('years of experience', () => {
     expect(built.seo.description).toContain(`${years} years`);
     expect(built.about.bio[0]).toContain(`${years} years`);
   });
+});
+
+describe('footer', () => {
+  it.each([new Date(2026, 11, 31), new Date(2027, 0, 1)])(
+    'carries the year of the build: %s',
+    async (date) => {
+      const built = await siteBuiltOn(date);
+      expect(built.contact.footer).toBe(`© ${date.getFullYear()} ${built.owner}`);
+    },
+  );
 });
 
 describe('hero', () => {
