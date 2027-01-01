@@ -51,7 +51,7 @@ The text comes from the published site, so a content change reaches the assistan
 - `src/pages/assistant-knowledge.txt.ts`: serves the text, same pattern as [`site.webmanifest.ts`](../../src/pages/site.webmanifest.ts).
 - [`site.ts`](../../src/content/site.ts) and [`types.ts`](../../src/content/types.ts): an `assistant` block with the service address (`null` turns the chat off), copy and suggestions.
 - `src/components/sections/Assistant.astro`, rendered by [`BaseLayout.astro`](../../src/layouts/BaseLayout.astro) and shown only under `html.js`. A wheel over the window never reaches the page behind it.
-- `src/scripts/assistant.ts` only listens for the click and imports `src/scripts/assistant/chat.ts` then. It runs last in [`main.ts`](../../src/scripts/main.ts), inside `try/catch`. Answers are written with `textContent`, never as HTML. The last 6 messages are kept in memory only. Requests give up after 20 seconds.
+- `src/scripts/assistant.ts` opens the window on the click and imports `src/scripts/assistant/chat.ts` then. It runs last in [`main.ts`](../../src/scripts/main.ts), inside `try/catch`. A question sent while that file is still downloading waits in the field and is sent when it arrives. Answers are written with `textContent`, never as HTML. The last 6 messages are kept in memory only. Requests give up after 20 seconds.
 
 ### Service (`assistant/`)
 

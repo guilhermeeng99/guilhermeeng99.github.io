@@ -125,12 +125,6 @@ export function startChat(dialog: HTMLDialogElement): void {
   form.addEventListener('submit', () => {
     void send(input.value.trim());
   });
-  input.addEventListener('keydown', (event) => {
-    // isComposing: Enter that only confirms an accent or IME character must not send.
-    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
-    event.preventDefault();
-    form.requestSubmit();
-  });
   for (const suggestion of queryAll('[data-suggestion]', dialog)) {
     suggestion.addEventListener('click', () => {
       input.focus();
