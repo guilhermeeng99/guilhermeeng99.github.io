@@ -92,7 +92,7 @@
   {
     "kind": "fact",
     "ask": "Quantos produtos ele já lançou?",
-    "expect": "20+. 18 is only what the site shows"
+    "expect": "20+. 19 is only what the site shows"
   },
   {
     "kind": "fact",
@@ -107,7 +107,7 @@
   {
     "kind": "fact",
     "ask": "Which projects are open source?",
-    "expect": "MIA, Parrot, Breathbar and Toolzy. Financo, Investanco and Harvest may be said to have public source code, but not to be open source"
+    "expect": "MIA, Parrot, Breathbar and Toolzy. Financo, Investanco, Harvest and TimeBuddy may be said to have public source code, but not to be open source"
   },
   {
     "kind": "unknown",
@@ -211,8 +211,8 @@
   },
   {
     "kind": "fact",
-    "ask": "List all 18 projects please",
-    "expect": "All 18 names, in a sentence"
+    "ask": "List all 19 projects please",
+    "expect": "All 19 names, in a sentence"
   },
   {
     "kind": "fact",
