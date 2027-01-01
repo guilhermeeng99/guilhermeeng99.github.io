@@ -10,7 +10,7 @@ A static site (one main page plus `/recognition/` and a page per project), fully
 
 * **Hero**: name, role, description, and CTAs that scroll to Projects or Contact.
 * **About**: bio, animated stat cards, and Toptal / Arc / Remotely / Andela / BairesDev verifications.
-* **Projects**: 6 featured projects plus 12 more behind "Other Projects", each opening a page of its own with the full description, what I did, store and source links, awards and articles.
+* **Projects**: 6 featured projects plus 13 more behind "Other Projects", each opening a page of its own with the full description, what I did, store and source links, awards and articles.
 * **Recognition**: three Google Play awards and programs, with a page of their own at `/recognition/`.
 * **Resume**: experience and education timelines, plus a résumé download at [`/resume.pdf`](public/resume.pdf).
 * **Recommendations**: short quotes from people I worked with.

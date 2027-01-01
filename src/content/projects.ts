@@ -17,6 +17,7 @@ import miaImage from '~/assets/images/projects/mia_preview.webp';
 import movementChallengeImage from '~/assets/images/projects/movement_challenge_preview.webp';
 import parrotImage from '~/assets/images/projects/parrot_preview.webp';
 import rabitImage from '~/assets/images/projects/rabit_preview.webp';
+import timebuddyImage from '~/assets/images/projects/timebuddy_preview.webp';
 import toolzyImage from '~/assets/images/projects/toolzy_preview.webp';
 import vdxImage from '~/assets/images/projects/vdx_preview.webp';
 import { site } from './site';
@@ -283,6 +284,30 @@ const breathbar = {
   ],
 } as const satisfies Project;
 
+const timebuddy = {
+  id: 'timebuddy',
+  name: 'TimeBuddy',
+  description:
+    "World clock and time zone comparison for the web, made to answer one question: when can everyone talk? Each city's day is a row of bars. The better an hour is to call, the taller its bar, and green marks the hours that work for everyone. Free, with no ads and no account needed.",
+  details: [
+    'Built with React 19 and TypeScript as a static web app. Only the UI layer may import React: time, cities, board, sync and sharing are plain TypeScript modules, and the linter enforces the boundary.',
+    "Time zone rules come from the app's own table, generated from the IANA files. A scheduled workflow checks for a new release every day and, when one is out, rebuilds, tests and publishes the table.",
+    'Handles the cases that time zone tools often get wrong: offsets of 30 and 45 minutes, hours that repeat or never happen when the clocks change, and days that do not have 24 hours.',
+    'Typing "3pm in Lisbon" shows that moment in every city, one button goes to the best hour of the day for everyone, and the result can be sent as a link, as text or as a calendar event.',
+    'Signing in with Google is optional and keeps the cities in sync across devices through Firestore. Firebase is loaded on demand, so it stays out of the first load.',
+    'Started as a Flutter app for Android and the web, then rewritten for the web only. Cities saved in the first version are imported.',
+    'Tested with Vitest, and with Playwright and axe in a real browser, where one test holds the first load of the app to 160 KB.',
+  ],
+  technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Firebase'],
+  image: timebuddyImage,
+  imageAlt: site.a11y.projectImageAlt('TimeBuddy'),
+  featured: false,
+  links: [
+    { kind: 'website', url: 'https://guilhermeeng99.github.io/timebuddy/' },
+    { kind: 'github', url: 'https://github.com/guilhermeeng99/timebuddy' },
+  ],
+} as const satisfies Project;
+
 const toolzy = {
   id: 'toolzy',
   name: 'Toolzy',
@@ -461,7 +486,7 @@ const neverHaveIEverX = {
   ],
 } as const satisfies Project;
 
-/** Shown in the main grid, in the order of ProjectsSectionData.projects(). */
+/** Shown in the main grid, in the order the owner chose (kept by tests/unit/content.test.ts). */
 export const featuredProjects = [
   magicSort,
   rabit,
@@ -471,7 +496,7 @@ export const featuredProjects = [
   movementChallenge,
 ] as const satisfies readonly Project[];
 
-/** Revealed by the "Other Projects" toggle, in the order of ProjectsSectionData.otherProjects(). */
+/** Revealed by the "Other Projects" toggle, also in the owner's order. */
 export const otherProjects = [
   farmVsAliens,
   vdx,
@@ -482,12 +507,13 @@ export const otherProjects = [
   harvest,
   dropMerge,
   mia,
-  parrot,
   breathbar,
+  timebuddy,
   toolzy,
+  parrot,
 ] as const satisfies readonly Project[];
 
-/** All 18 projects: featured first, then the others. */
+/** All 19 projects: featured first, then the others. */
 export const projects: readonly Project[] = [...featuredProjects, ...otherProjects];
 
 type AwardedProject = Project & { readonly award: Award };

@@ -10,7 +10,7 @@ import {
 } from './fixtures';
 
 const FEATURED_COUNT = 6;
-const OTHER_COUNT = 12;
+const OTHER_COUNT = 13;
 
 const card = (page: Page, name: string) =>
   page.locator('.project').filter({ has: page.locator('h3', { hasText: name }) });

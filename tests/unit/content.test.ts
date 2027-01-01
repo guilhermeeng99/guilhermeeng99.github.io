@@ -37,9 +37,10 @@ const EXPECTED_ORDER = [
   'harvest',
   'drop_merge',
   'mia',
-  'parrot',
   'breathbar',
+  'timebuddy',
   'toolzy',
+  'parrot',
 ];
 
 /**
@@ -97,15 +98,15 @@ describe('hero', () => {
 });
 
 describe('projects', () => {
-  it('keeps the 18 unique ids in the current order', () => {
+  it('keeps the 19 unique ids in the current order', () => {
     const ids = projects.map((p) => p.id);
     expect(ids).toEqual(EXPECTED_ORDER);
-    expect(new Set(ids).size).toBe(18);
+    expect(new Set(ids).size).toBe(19);
   });
 
   it('features the first six', () => {
     expect(featuredProjects).toHaveLength(6);
-    expect(otherProjects).toHaveLength(12);
+    expect(otherProjects).toHaveLength(13);
     expect(projects.filter((p) => p.featured)).toEqual([...featuredProjects]);
   });
 
