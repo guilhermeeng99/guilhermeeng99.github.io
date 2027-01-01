@@ -12,6 +12,9 @@ const isOn = !/^\s*endpoint: null,/m.test(settings);
 /** The browser itself logs these. Any other console error still fails the test. */
 const FAILED_REQUEST = /Failed to load resource/;
 
+/** The chunk with the conversation, downloaded on the first open. */
+const CHAT_CODE = /\/chat\.[^/]*js/;
+
 const button = (page: Page) => page.getByRole('button', { name: 'Ask the portfolio brain' });
 const chat = (page: Page) => page.getByRole('dialog');
 const field = (page: Page) => chat(page).getByRole('textbox');
@@ -52,6 +55,19 @@ async function fakeService(page: Page, answer: Reply, status: Reply = online) {
   return asked;
 }
 
+/** Holds the download of the conversation code, as a slow network would, until the returned call. */
+async function holdChatCode(page: Page): Promise<() => void> {
+  let deliver = (): void => {};
+  const delivered = new Promise<void>((resolve) => {
+    deliver = resolve;
+  });
+  await page.route(CHAT_CODE, async (route) => {
+    await delivered;
+    await route.continue();
+  });
+  return deliver;
+}
+
 async function ask(page: Page, question: string): Promise<void> {
   await field(page).fill(question);
   await field(page).press('Enter');
@@ -83,7 +99,7 @@ test.describe('chat', () => {
     await page.waitForLoadState('networkidle');
     const site = new URL(page.url()).origin;
     expect(requests.filter((url) => !url.startsWith(site) && !url.startsWith('data:'))).toEqual([]);
-    expect(requests.filter((url) => /\/chat\.[^/]*js/.test(url))).toEqual([]);
+    expect(requests.filter((url) => CHAT_CODE.test(url))).toEqual([]);
   });
 
   test('answers, keeps the conversation and links addresses without running HTML', async ({
@@ -176,11 +192,37 @@ test.describe('chat', () => {
   test('shows the email when its own code fails to download', async ({ page, consoleGuard }) => {
     consoleGuard.allow(FAILED_REQUEST);
     consoleGuard.allow(/dynamically imported module/);
-    await page.route(/\/chat\.[^/]*js/, (route) => route.abort());
+    await page.route(CHAT_CODE, (route) => route.abort());
     await page.goto('/');
     await button(page).click();
+    await ask(page, 'Anyone there?');
     await expect(offlineMessage(page)).toBeVisible();
+    await expect(field(page)).toHaveValue('Anyone there?');
     await expectSiteWorks(page);
+  });
+
+  test('keeps a question sent before its own code arrives', async ({ page }) => {
+    const asked = await fakeService(page, json({ answer: 'Hello.' }));
+    const deliverCode = await holdChatCode(page);
+    await button(page).click();
+    await ask(page, 'Early?');
+    expect(asked).toEqual([]);
+    deliverCode();
+    await expect(chat(page).locator('.msg-assistant').last()).toContainText('Hello.');
+    await expect(field(page)).toHaveValue('');
+    expect(asked.map(({ messages }) => messages)).toEqual([[{ role: 'user', content: 'Early?' }]]);
+  });
+
+  test('leaves alone a question still being written when its code arrives', async ({ page }) => {
+    const asked = await fakeService(page, json({ answer: 'Hello.' }));
+    const deliverCode = await holdChatCode(page);
+    await button(page).click();
+    await ask(page, 'Early?');
+    await field(page).pressSequentially(' And al');
+    deliverCode();
+    await expect(chat(page).locator('[data-status-label]')).toHaveText('Brain online');
+    await expect(field(page)).toHaveValue('Early? And al');
+    expect(asked).toEqual([]);
   });
 
   test('works with the keyboard alone and gives the focus back', async ({ page }) => {

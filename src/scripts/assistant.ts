@@ -46,6 +46,33 @@ function keepWheelInside(dialog: HTMLDialogElement): void {
 }
 
 /**
+ * Enter sends and Shift+Enter breaks the line, from the moment the window opens. A question sent
+ * while the conversation is still downloading waits in the field, so it is not lost. Returns what
+ * sends it, to be called once the conversation is running.
+ */
+function initSending(dialog: HTMLDialogElement): () => void {
+  const form = dialog.querySelector('form');
+  const input = dialog.querySelector('textarea');
+  if (!form || !input) return () => {};
+  let sent: string | null = null;
+  form.addEventListener('submit', (event) => {
+    // Without this, the browser would submit the form itself and reload the page.
+    event.preventDefault();
+    sent = input.value;
+  });
+  input.addEventListener('keydown', (event) => {
+    // isComposing: Enter that only confirms an accent or IME character must not send.
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    form.requestSubmit();
+  });
+  return () => {
+    // Changed since then: the visitor is still writing, and the next Enter sends it all.
+    if (input.value === sent) form.requestSubmit();
+  };
+}
+
+/**
  * Opens and closes the chat window. The conversation itself is a separate chunk fetched on the
  * first open, so visitors who never use the chat download only these few lines and never contact
  * the service. If the chunk fails to load, the window shows the email instead.
@@ -55,20 +82,22 @@ export function initAssistant(): void {
   const dialog = document.querySelector<HTMLDialogElement>('#assistant');
   if (!button || !dialog) return;
 
+  const sendEarlyQuestion = initSending(dialog);
   let started = false;
   button.addEventListener('click', () => {
     dialog.showModal();
     if (started) return;
     started = true;
     import('./assistant/chat')
-      .then(({ startChat }) => startChat(dialog))
+      .then(({ startChat }) => {
+        startChat(dialog);
+        sendEarlyQuestion();
+      })
       .catch((error: unknown) => {
         console.error(error);
         showFailure(dialog);
       });
   });
-  // Without this, sending before the chunk arrives would submit the form and reload the page.
-  dialog.querySelector('form')?.addEventListener('submit', (event) => event.preventDefault());
   restWhenSeen(button);
   initClosing(dialog);
   keepWheelInside(dialog);
