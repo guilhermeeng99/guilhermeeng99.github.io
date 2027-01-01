@@ -12,8 +12,10 @@ const totalDownloads = '12M+';
 const role = 'Senior Software Engineer';
 /** First software job (VX Case, Feb 2018). Every "N+ years" on the site derives from this. */
 const careerStart = { year: 2018, month: 2 } as const;
-/** Computed at build time; the monthly scheduled rebuild in CI keeps it current. */
-const yearsLabel = `${yearsOfExperience(careerStart, new Date())}+`;
+/** Read at build time by the two values below; the monthly scheduled rebuild keeps them current. */
+const builtAt = new Date();
+const yearsLabel = `${yearsOfExperience(careerStart, builtAt)}+`;
+const copyright = `© ${builtAt.getFullYear()} ${owner}`;
 
 const navItems = [
   { id: 'about', label: 'About' },
@@ -194,7 +196,7 @@ export const site = {
         url: linkedinUrl,
       },
     ],
-    footer: `© 2026 ${owner}`,
+    footer: copyright,
   },
   assistant: {
     // Set to null, it removes the chat from the site. PUBLIC_ASSISTANT_URL points local work to
